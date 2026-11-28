@@ -134,13 +134,15 @@ describe('condição comercial do convite', () => {
     expect(resolveTicketDisplay('cortesia', '')).toEqual({
       effectiveMode: 'cortesia',
       ticketLine: 'Participação cortesia para convidados',
-      ctaLabel: 'Reservar meu ingresso',
+      ctaLabel: 'Reservar meu ingresso cortesia →',
+      secondaryCtaLabel: 'Reservar meu ingresso cortesia',
     });
 
     expect(resolveTicketDisplay('pago', '')).toEqual({
       effectiveMode: 'cortesia',
       ticketLine: 'Participação cortesia para convidados',
-      ctaLabel: 'Reservar meu ingresso',
+      ctaLabel: 'Reservar meu ingresso cortesia →',
+      secondaryCtaLabel: 'Reservar meu ingresso cortesia',
     });
   });
 
@@ -148,14 +150,16 @@ describe('condição comercial do convite', () => {
     expect(resolveTicketDisplay('pago', '197')).toEqual({
       effectiveMode: 'pago',
       ticketLine: 'Ingresso presencial · R$ 197',
-      ctaLabel: 'Comprar meu ingresso',
+      ctaLabel: 'Comprar meu ingresso →',
+      secondaryCtaLabel: 'Comprar meu ingresso',
       numericPrice: 197,
     });
 
     expect(resolveTicketDisplay('pago', 'R$ 297,00')).toEqual({
       effectiveMode: 'pago',
       ticketLine: 'Ingresso presencial · R$ 297,00',
-      ctaLabel: 'Comprar meu ingresso',
+      ctaLabel: 'Comprar meu ingresso →',
+      secondaryCtaLabel: 'Comprar meu ingresso',
       numericPrice: 297,
     });
   });

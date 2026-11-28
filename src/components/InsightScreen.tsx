@@ -71,8 +71,11 @@ export function InsightScreen({ onBack, onContinue }: Props) {
         <p className="insight-body">
           Imagine uma sala com <strong>40 pessoas</strong>.{' '}
           <strong className="insight-highlight">Só 4 vivem o problema</strong> que seu serviço resolve.
-          Mesmo que as 40 gostem da palestra, sua oferta faz sentido para poucas delas.{' '}
-          <strong className="insight-strong-end">A venda começa na escolha de quem você convida.</strong>
+          Mesmo que as 40 gostem da palestra, sua oferta faz sentido para poucas delas.
+        </p>
+
+        <p className="insight-punchline">
+          A venda começa na escolha de quem você convida.
         </p>
 
         <button type="button" className="btn btn-primary btn-insight" onClick={onContinue}>

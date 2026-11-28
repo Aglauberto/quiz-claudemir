@@ -239,22 +239,24 @@ main.is-result {
 }
 
 .insight-card {
-  padding: 30px 24px;
+  padding: 32px 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
+  text-align: center;
 }
 
 @media (min-width: 560px) {
   .insight-card {
-    padding: 36px 34px;
+    padding: 38px 36px;
   }
 }
 
 .insight-title {
   font-size: clamp(23px, 5vw, 30px);
   color: var(--graphite);
+  text-align: center;
 }
 
 .insight-title-accent {
@@ -323,9 +325,12 @@ main.is-result {
 }
 
 .insight-body {
-  font-size: 17.5px;
+  max-width: 48ch;
+  margin: 0 auto;
+  font-size: 17px;
   line-height: 1.62;
   color: var(--ink-2);
+  text-align: center;
 }
 
 .insight-body strong {
@@ -338,9 +343,15 @@ main.is-result {
   color: #9e6f16;
 }
 
-.insight-body .insight-strong-end {
-  font-weight: 650;
+.insight-punchline {
+  max-width: 40ch;
+  margin: 16px auto 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.42;
   color: var(--petrol);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .btn-insight {
@@ -490,63 +501,197 @@ main.is-result {
   color: var(--ink-2);
 }
 
-/* ---------- Convite comum a todos ---------- */
+/* ---------- Convite comum a todos (Card Azul-Petróleo) ---------- */
 
 .invite-card {
   margin-top: 24px;
-  padding: 30px 24px;
-  border-radius: 20px;
+  padding: 32px 24px;
+  border-radius: 22px;
   background: linear-gradient(165deg, var(--petrol) 0%, var(--petrol-deep) 100%);
   color: #e6eef1;
-  box-shadow: 0 18px 44px rgba(8, 40, 52, 0.2);
+  box-shadow: 0 20px 48px rgba(8, 40, 52, 0.22);
 }
 
 @media (min-width: 560px) {
   .invite-card {
-    padding: 38px 36px;
+    padding: 40px 38px;
   }
 }
 
-.invite-title {
-  font-size: clamp(22px, 4.6vw, 28px);
+.invite-headline {
+  font-size: clamp(24px, 5vw, 31px);
   color: #ffffff;
 }
 
+.invite-subtitle {
+  margin-top: 6px;
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--gold-bright);
+}
+
 .invite-desc {
-  margin-top: 14px;
+  margin-top: 16px;
   font-size: 16.5px;
   line-height: 1.58;
-  color: #d3e0e5;
+  color: #d6e3e8;
 }
 
-.invite-meta {
-  margin-top: 22px;
-  padding: 16px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.05);
+.invite-pillars {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
   display: grid;
-  gap: 4px;
+  gap: 11px;
 }
 
-.invite-datetime {
-  font-size: 16px;
+.invite-pillar-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 15.5px;
+  line-height: 1.46;
+  color: #d6e3e8;
+}
+
+.invite-pillar-icon-wrap {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 0.5px;
+  color: var(--gold-bright);
+}
+
+.pillar-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.invite-pillar-copy strong {
   font-weight: 650;
   color: #ffffff;
 }
 
-.invite-location {
-  font-size: 15px;
-  color: #cfe0e6;
+.invite-pillar-sep {
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.invite-meta {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  display: grid;
+  gap: 10px;
+}
+
+.invite-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15.5px;
+  font-weight: 550;
+  color: #f0f5f7;
+}
+
+.invite-meta-icon {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--gold-bright);
 }
 
 .invite-ticket {
-  margin-top: 18px;
-  padding-left: 12px;
-  border-left: 3px solid var(--gold-bright);
-  font-size: 15.5px;
-  font-weight: 600;
+  margin-top: 22px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(224, 187, 107, 0.35);
+  background: rgba(224, 187, 107, 0.11);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 650;
   color: var(--gold-bright);
+}
+
+/* ---------- Apresentação com foto (Fundo claro) ---------- */
+
+.speaker-card {
+  margin-top: 24px;
+  padding: 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 560px) {
+  .speaker-card {
+    padding: 34px 34px;
+  }
+}
+
+.speaker-layout {
+  display: grid;
+  gap: 22px;
+  align-items: center;
+}
+
+.speaker-photo-wrap {
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #d8dcdf;
+}
+
+.speaker-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+
+@media (min-width: 600px) {
+  .speaker-layout {
+    grid-template-columns: 196px 1fr;
+    gap: 28px;
+  }
+
+  .speaker-photo-wrap {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+.speaker-title {
+  font-size: clamp(21px, 4.4vw, 25px);
+  color: var(--petrol);
+}
+
+.speaker-bio {
+  margin-top: 12px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.btn-speaker-cta {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 24px;
+  font-size: 16.5px;
 }
 
 /* ---------- Botões ---------- */
@@ -600,19 +745,55 @@ main.is-result {
 }
 
 .btn-cta {
+  position: relative;
+  overflow: hidden;
   display: flex;
   width: 100%;
-  min-height: 58px;
-  margin-top: 22px;
+  min-height: 60px;
+  margin-top: 14px;
   font-size: 17px;
   font-weight: 700;
   background: var(--gold-bright);
   color: var(--petrol-deep);
-  box-shadow: 0 8px 24px rgba(224, 187, 107, 0.24);
+  box-shadow: 0 10px 28px rgba(224, 187, 107, 0.3);
 }
 
 .btn-cta:hover:not(:disabled) {
   background: var(--gold-bright-hover);
+}
+
+.btn-cta-label {
+  position: relative;
+  z-index: 2;
+}
+
+.btn-cta-sheen::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -55%;
+  width: 48%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-20deg);
+  animation: cta-sheen-pass 6s var(--ease) infinite;
+}
+
+@keyframes cta-sheen-pass {
+  0% {
+    left: -55%;
+  }
+  20%,
+  100% {
+    left: 125%;
+  }
 }
 
 .btn:disabled,
@@ -702,8 +883,12 @@ main.is-result {
     scroll-behavior: auto;
   }
   .screen,
-  .audience-person.is-active {
+  .audience-person.is-active,
+  .btn-cta-sheen::after {
     animation: none;
+  }
+  .btn-cta-sheen::after {
+    display: none;
   }
   .progress-fill,
   .option,

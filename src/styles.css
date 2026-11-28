@@ -241,7 +241,6 @@ main.is-result {
 .insight-card {
   padding: 30px 24px;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--gold);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -255,14 +254,93 @@ main.is-result {
 
 .insight-title {
   font-size: clamp(23px, 5vw, 30px);
+  color: var(--graphite);
+}
+
+.insight-title-accent {
   color: var(--petrol);
 }
 
+.audience-visual {
+  margin: 22px 0 20px;
+  padding: 18px 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f7f9fa;
+}
+
+.audience-stage {
+  width: 44%;
+  max-width: 160px;
+  height: 5px;
+  margin: 0 auto 16px;
+  border-radius: 99px;
+  background: var(--line-strong);
+  opacity: 0.7;
+}
+
+.audience-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px 6px;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+@media (min-width: 480px) {
+  .audience-grid {
+    gap: 10px 10px;
+  }
+}
+
+.audience-person {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cdd6df;
+}
+
+.audience-person svg {
+  width: 100%;
+  max-width: 22px;
+  height: auto;
+  display: block;
+}
+
+.audience-person.is-active {
+  color: var(--gold);
+  filter: drop-shadow(0 2px 6px rgba(200, 157, 70, 0.35));
+  animation: person-pop 0.42s var(--ease) both;
+}
+
+@keyframes person-pop {
+  from {
+    transform: scale(0.82);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
 .insight-body {
-  margin-top: 16px;
   font-size: 17.5px;
-  line-height: 1.6;
+  line-height: 1.62;
   color: var(--ink-2);
+}
+
+.insight-body strong {
+  font-weight: 650;
+  color: var(--graphite);
+}
+
+.insight-body .insight-highlight {
+  font-weight: 700;
+  color: #9e6f16;
+}
+
+.insight-body .insight-strong-end {
+  font-weight: 650;
+  color: var(--petrol);
 }
 
 .btn-insight {
@@ -623,7 +701,8 @@ main.is-result {
   html {
     scroll-behavior: auto;
   }
-  .screen {
+  .screen,
+  .audience-person.is-active {
     animation: none;
   }
   .progress-fill,

@@ -163,7 +163,7 @@ export function ResultInviteScreen({ diagnosis, onBack }: Props) {
           </div>
         </div>
 
-        <p className="invite-ticket">{config.ticket.ticketLine}</p>
+        {config.ticket.ticketLine && <p className="invite-ticket">{config.ticket.ticketLine}</p>}
 
         <a
           className="btn btn-cta btn-cta-sheen"

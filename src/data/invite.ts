@@ -2,7 +2,7 @@ export type TicketMode = 'cortesia' | 'pago';
 
 export interface TicketDisplay {
   effectiveMode: TicketMode;
-  ticketLine: string;
+  ticketLine?: string;
   ctaLabel: string;
   secondaryCtaLabel: string;
   numericPrice?: number;
@@ -68,16 +68,15 @@ export function resolveTicketDisplay(mode: string, rawPrice: string): TicketDisp
     return {
       effectiveMode: 'pago',
       ticketLine: `Ingresso presencial · R$ ${cleanPrice}`,
-      ctaLabel: 'Comprar meu ingresso →',
-      secondaryCtaLabel: 'Comprar meu ingresso',
+      ctaLabel: 'Reservar meu ingresso',
+      secondaryCtaLabel: 'Reservar meu ingresso',
       numericPrice: parseBrlAmount(cleanPrice),
     };
   }
 
   return {
     effectiveMode: 'cortesia',
-    ticketLine: 'Participação cortesia para convidados',
-    ctaLabel: 'Reservar meu ingresso cortesia →',
-    secondaryCtaLabel: 'Reservar meu ingresso cortesia',
+    ctaLabel: 'Reservar meu ingresso',
+    secondaryCtaLabel: 'Reservar meu ingresso',
   };
 }

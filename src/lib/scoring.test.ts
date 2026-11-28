@@ -130,36 +130,34 @@ describe('pontuação e regras internas do Quiz do Claudemir', () => {
 });
 
 describe('condição comercial do convite', () => {
-  it('exibe cortesia como padrão ou quando pago não tem valor confirmado', () => {
+  it('usa "Reservar meu ingresso" sem faixa de cortesia por padrão', () => {
     expect(resolveTicketDisplay('cortesia', '')).toEqual({
       effectiveMode: 'cortesia',
-      ticketLine: 'Participação cortesia para convidados',
-      ctaLabel: 'Reservar meu ingresso cortesia →',
-      secondaryCtaLabel: 'Reservar meu ingresso cortesia',
+      ctaLabel: 'Reservar meu ingresso',
+      secondaryCtaLabel: 'Reservar meu ingresso',
     });
 
     expect(resolveTicketDisplay('pago', '')).toEqual({
       effectiveMode: 'cortesia',
-      ticketLine: 'Participação cortesia para convidados',
-      ctaLabel: 'Reservar meu ingresso cortesia →',
-      secondaryCtaLabel: 'Reservar meu ingresso cortesia',
+      ctaLabel: 'Reservar meu ingresso',
+      secondaryCtaLabel: 'Reservar meu ingresso',
     });
   });
 
-  it('exibe linha e botão de ingresso pago quando modo=pago e valor confirmado', () => {
+  it('inclui linha de valor quando modo=pago e valor confirmado', () => {
     expect(resolveTicketDisplay('pago', '197')).toEqual({
       effectiveMode: 'pago',
       ticketLine: 'Ingresso presencial · R$ 197',
-      ctaLabel: 'Comprar meu ingresso →',
-      secondaryCtaLabel: 'Comprar meu ingresso',
+      ctaLabel: 'Reservar meu ingresso',
+      secondaryCtaLabel: 'Reservar meu ingresso',
       numericPrice: 197,
     });
 
     expect(resolveTicketDisplay('pago', 'R$ 297,00')).toEqual({
       effectiveMode: 'pago',
       ticketLine: 'Ingresso presencial · R$ 297,00',
-      ctaLabel: 'Comprar meu ingresso →',
-      secondaryCtaLabel: 'Comprar meu ingresso',
+      ctaLabel: 'Reservar meu ingresso',
+      secondaryCtaLabel: 'Reservar meu ingresso',
       numericPrice: 297,
     });
   });

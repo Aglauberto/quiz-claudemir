@@ -1,67 +1,71 @@
 export interface Question {
   id: string;
   title: string;
-  insightAbove?: string;
   options: readonly string[];
 }
+
+export const INSIGHT_SCREEN = {
+  title: 'E se o problema começar antes da palestra?',
+  body: 'Imagine uma sala com 40 pessoas. Só 4 vivem o problema que seu serviço resolve. Mesmo que as 40 gostem da palestra, sua oferta faz sentido para poucas delas. A venda começa na escolha de quem você convida.',
+  ctaLabel: 'Continuar',
+} as const;
 
 export const QUESTIONS: readonly Question[] = [
   {
     id: 'q1',
-    title: 'O que aconteceu depois da sua última palestra?',
+    title: 'Quando foi a última vez que você fechou uma venda a partir de uma palestra, aula ou evento?',
     options: [
-      'Recebi elogios.',
-      'Troquei contatos.',
-      'Marquei uma conversa.',
-      'Recebi um pedido de proposta.',
+      'Nos últimos 3 meses.',
+      'Há mais de 3 meses.',
+      'Já tentei vender assim, mas ainda não fechei.',
+      'Nunca usei esse formato para vender.',
     ],
   },
   {
     id: 'q2',
-    title: 'Se alguém pergunta “como você pode me ajudar?”, o que você diz?',
+    title:
+      'Imagine que, no fim de uma aula sua, alguém diga: “Tenho esse problema. Como você pode me ajudar?” O que você responderia?',
     options: [
-      'Ainda improviso na hora.',
-      'Falo dos serviços que ofereço.',
-      'Explico qual problema resolvo e como.',
+      'Precisaria pensar no que oferecer.',
+      'Falaria dos serviços que ofereço.',
+      'Indicaria um serviço e explicaria como ele ajudaria naquele caso.',
     ],
   },
   {
     id: 'q3',
-    title: 'Quando a plateia descobre que pode contratar você?',
+    title: 'Você tem 30 minutos para falar com possíveis clientes. Em que momento apresentaria sua oferta?',
     options: [
-      'Só se alguém perguntar.',
-      'No último slide, junto com meu contato.',
-      'Durante a palestra, quando mostro um caso.',
+      'Esperaria alguém perguntar pelo meu serviço.',
+      'Falaria do serviço no último slide.',
+      'Mostraria um caso durante a apresentação e faria o convite no final.',
     ],
   },
   {
     id: 'q4',
-    insightAbove:
-      'Imagine que 10 pessoas pediram seu contato e só 2 marcaram uma conversa. Vale olhar para dois pontos: quem você convidou e o que combinou com quem se interessou.',
-    title: 'Quem você convidaria para sua próxima palestra?',
+    title: 'Se você organizasse um encontro para vender seu serviço, quem receberia o primeiro convite?',
     options: [
-      'Quem puder vir.',
-      'Quem já acompanha meu trabalho.',
-      'Quem tem o problema que eu resolvo.',
+      'O maior número de pessoas que eu conseguisse chamar.',
+      'Quem já me acompanha e costuma participar.',
+      'Quem está tentando resolver o problema que eu atendo.',
     ],
   },
   {
     id: 'q5',
-    title: 'Alguém diz “tenho interesse”. Como a conversa termina?',
+    title: 'No fim do encontro, alguém diz: “Gostei, quero saber mais”. Como você encerraria essa conversa?',
     options: [
-      'Deixo meu contato e espero.',
-      'Digo que vou chamar depois.',
-      'Combinamos o que fazer e quando.',
+      'Deixaria meu contato e esperaria a pessoa chamar.',
+      'Pegaria o contato para mandar uma mensagem depois.',
+      'Combinaria com ela o próximo passo e uma data.',
     ],
   },
   {
     id: 'q6',
-    title: 'O que você quer acertar na próxima palestra?',
+    title: 'Se você fosse vender em uma palestra ou evento amanhã, qual parte daria mais trabalho?',
     options: [
-      'Explicar melhor o que vendo.',
-      'Fazer o convite durante a palestra.',
-      'Atrair o público e retomar os contatos.',
-      'Revisar o plano inteiro.',
+      'Explicar por que vale a pena contratar meu serviço.',
+      'Passar do conteúdo para a oferta de um jeito natural.',
+      'Reunir possíveis clientes e retomar as conversas depois.',
+      'Já faço essas etapas. Quero entender onde perco vendas.',
     ],
   },
 ];

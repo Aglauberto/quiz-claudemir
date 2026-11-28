@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConsentBanner } from './components/ConsentBanner';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { InsightScreen } from './components/InsightScreen';
 import { Progress } from './components/Progress';
 import { QuestionScreen } from './components/QuestionScreen';
 import { ResultInviteScreen } from './components/ResultInviteScreen';
@@ -13,11 +14,14 @@ import { diagnose, isComplete, isValidAnswerForQuestion } from './lib/scoring';
 import { loadSession, saveSession } from './lib/storage';
 import { track } from './lib/tracking';
 
-/** Começa direto na pergunta 1 (q0) e vai até o resultado + convite na mesma página. */
-const SEQUENCE = ['q0', 'q1', 'q2', 'q3', 'q4', 'q5', 'result'] as const;
+/**
+ * A tela de insight fica entre a pergunta 3 (q2) e a pergunta 4 (q3), fora da contagem 1..6.
+ * O convite para o workshop aparece somente depois do diagnóstico (step 'result').
+ */
+export const SEQUENCE = ['q0', 'q1', 'q2', 'insight', 'q3', 'q4', 'q5', 'result'] as const;
 type Step = (typeof SEQUENCE)[number];
 
-const STATE_KEY = 'pm10k_quiz_state_v1';
+const STATE_KEY = 'pm10k_quiz_state_v2';
 const AUTO_ADVANCE_MS = 190;
 
 interface QuizState {
@@ -33,7 +37,7 @@ const emptyState = (): QuizState => ({
 const questionIndex = (step: Step): number | null =>
   step.startsWith('q') ? Number(step.slice(1)) : null;
 
-function clampReachablePos(targetPos: number, answers: readonly (number | null)[]): number {
+export function clampReachablePos(targetPos: number, answers: readonly (number | null)[]): number {
   let pos = Number.isInteger(targetPos)
     ? Math.min(Math.max(targetPos, 0), SEQUENCE.length - 1)
     : 0;
@@ -129,6 +133,9 @@ export default function App() {
   }, [state.pos]);
 
   useEffect(() => {
+    if (step === 'insight') {
+      track('QuizMidpoint', undefined, { once: 'midpoint' });
+    }
     if (step === 'result' && diagnosis) {
       track(
         'QuizResultViewed',
@@ -144,6 +151,19 @@ export default function App() {
       const nextPos = Math.max(s.pos - 1, 0);
       try {
         window.history.replaceState({ quizPos: nextPos }, '');
+      } catch {
+        /* ignora */
+      }
+      return { ...s, pos: nextPos };
+    });
+  }, [clearAdvanceTimer]);
+
+  const continueFromInsight = useCallback(() => {
+    clearAdvanceTimer();
+    setState((s) => {
+      const nextPos = clampReachablePos(s.pos + 1, s.answers);
+      try {
+        window.history.pushState({ quizPos: nextPos }, '');
       } catch {
         /* ignora */
       }
@@ -172,13 +192,15 @@ export default function App() {
 
       const advance = () => {
         advanceTimerRef.current = null;
-        const nextPos = Math.min(qi + 1, SEQUENCE.length - 1);
-        setState((s) => ({ ...s, pos: clampReachablePos(nextPos, s.answers) }));
-        try {
-          window.history.pushState({ quizPos: nextPos }, '');
-        } catch {
-          /* ignora */
-        }
+        setState((s) => {
+          const nextPos = clampReachablePos(s.pos + 1, s.answers);
+          try {
+            window.history.pushState({ quizPos: nextPos }, '');
+          } catch {
+            /* ignora */
+          }
+          return { ...s, pos: nextPos };
+        });
       };
 
       const delay = prefersReducedMotion() ? 0 : AUTO_ADVANCE_MS;
@@ -200,6 +222,8 @@ export default function App() {
         onChoose={chooseOption}
       />
     );
+  } else if (step === 'insight') {
+    screen = <InsightScreen onBack={goBack} onContinue={continueFromInsight} />;
   } else if (diagnosis) {
     screen = <ResultInviteScreen diagnosis={diagnosis} onBack={goBack} />;
   } else {

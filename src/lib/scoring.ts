@@ -3,14 +3,16 @@ import { Q1_RECALL_LINES, type ResultKey } from '../data/results';
 
 /**
  * Regras internas do Quiz do Claudemir | Palestra Magnética 10K:
- * - Q1 (índice 0): lembra uma experiência real e gera a linha curta de retomada acima do diagnóstico.
+ * - Q1 (índice 0): retoma a experiência atual com vendas em palestras/aulas/eventos.
+ *   Quem marca a 4ª opção ("Nunca usei esse formato para vender", índice 3) recebe orientação
+ *   para começar (isFirstTime = true), sem referência a uma palestra anterior.
  * - Q2 a Q5 (índices 1 a 4): 1ª opção = 2 pontos, 2ª = 1 ponto, 3ª = 0 pontos.
  *   - Oferta = nota da Q2
  *   - Roteiro = nota da Q3
  *   - Organização = média da Q4 e da Q5
  * - Tema vencedor: maior nota.
  *   - Empate: preferência da Q6 (índice 5) se estiver entre os temas empatados.
- *   - Se persistir (ex.: "Revisar o plano inteiro" ou tema fora do empate): ordem oferta -> roteiro -> organização.
+ *   - Se persistir: ordem oferta -> roteiro -> organização.
  * - Se Organização vencer:
  *   - nota Q4 > nota Q5 -> "organizacao_convite"
  *   - demais casos (Q4 <= Q5) -> "organizacao_retorno"
@@ -22,9 +24,11 @@ export type Theme = (typeof THEMES)[number];
 export type Scores = Record<Theme, number>;
 
 const Q6_PREFERENCE: readonly (Theme | null)[] = ['oferta', 'roteiro', 'organizacao', null];
+const Q1_NEVER_USED_INDEX = 3;
 
 export interface Diagnosis {
   resultKey: ResultKey;
+  isFirstTime: boolean;
   recallLine: string;
   scores: Scores;
   q4Points: number;
@@ -60,11 +64,13 @@ export function diagnose(answers: readonly number[]): Diagnosis {
   const organizacao = (q4Points + q5Points) / 2;
 
   const scores: Scores = { oferta, roteiro, organizacao };
+  const isFirstTime = answers[0] === Q1_NEVER_USED_INDEX;
   const recallLine = Q1_RECALL_LINES[answers[0]] ?? Q1_RECALL_LINES[0];
 
   if (oferta === 0 && roteiro === 0 && organizacao === 0) {
     return {
       resultKey: 'estrutura_montada',
+      isFirstTime,
       recallLine,
       scores,
       q4Points,
@@ -90,6 +96,7 @@ export function diagnose(answers: readonly number[]): Diagnosis {
 
   return {
     resultKey,
+    isFirstTime,
     recallLine,
     scores,
     q4Points,

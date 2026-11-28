@@ -14,6 +14,7 @@ export type TrackEvent =
   | 'PageView'
   | 'QuizStart'
   | 'QuizQuestionAnswered'
+  | 'QuizMidpoint'
   | 'QuizComplete'
   | 'QuizResultViewed'
   | 'TicketClick'

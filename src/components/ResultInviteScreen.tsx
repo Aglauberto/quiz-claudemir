@@ -1,5 +1,5 @@
 import { INVITE } from '../data/invite';
-import { RESULTS } from '../data/results';
+import { resolveResultContent } from '../data/results';
 import { buildTicketUrl } from '../lib/checkout';
 import { config } from '../lib/config';
 import type { Diagnosis } from '../lib/scoring';
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function ResultInviteScreen({ diagnosis, onBack }: Props) {
-  const result = RESULTS[diagnosis.resultKey];
+  const result = resolveResultContent(diagnosis.resultKey, diagnosis.isFirstTime);
   const ticketHref = config.ticketUrl ? buildTicketUrl(config.ticketUrl, getUtms()) : null;
 
   const handleTicketClick = () => {

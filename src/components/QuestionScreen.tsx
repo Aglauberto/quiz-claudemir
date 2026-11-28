@@ -29,12 +29,6 @@ export function QuestionScreen({ question, value, onChoose }: Props) {
 
   return (
     <section className="question" aria-labelledby={headingId}>
-      {question.insightAbove && (
-        <aside className="insight-box" aria-label="Contexto">
-          <p>{question.insightAbove}</p>
-        </aside>
-      )}
-
       <h1 id={headingId} className="question-title" tabIndex={-1} data-screen-heading>
         {question.title}
       </h1>

@@ -1,6 +1,6 @@
 # Quiz do Claudemir | Palestra Magnética 10K
 
-Quiz de diagnóstico em 6 perguntas para quem já palestra perceber o que ajustar para gerar pedidos de proposta, abrindo diretamente na Pergunta 1, com avanço ao tocar na resposta, opção de voltar, insight integrado na Tela 4 e página única final com diagnóstico + convite para o workshop presencial **Palestra Magnética 10K** (sem cadastro no quiz).
+Quiz de diagnóstico em 6 perguntas (`1 de 6` a `6 de 6`), com avanço ao tocar na resposta, opção de voltar, tela dedicada de insight entre as perguntas 3 e 4 (fora da contagem) e página final exibindo o diagnóstico personalizado seguido pelo convite para o workshop presencial **Palestra Magnética 10K** (sem cadastro no quiz).
 
 **Stack:** Vite + React 18 + TypeScript + Vitest (100% estático na pasta `dist/`).
 
@@ -21,8 +21,8 @@ npm run preview           # serve o build de produção localmente
 
 | O quê | Arquivo |
 | --- | --- |
-| As 6 perguntas, opções e insight da Tela 4 | `src/data/questions.ts` |
-| Retomada da Q1 e os 5 diagnósticos | `src/data/results.ts` |
+| As 6 perguntas, opções e tela de insight (entre Q3 e Q4) | `src/data/questions.ts` |
+| Retomada da Q1, diagnósticos padrão e orientações para começar | `src/data/results.ts` |
 | Textos do convite e regra da condição comercial | `src/data/invite.ts` |
 | Cálculo de pontos e critérios de desempate | `src/lib/scoring.ts` |
 | Eventos Meta Pixel / `dataLayer` | `src/lib/tracking.ts` |
@@ -31,17 +31,18 @@ npm run preview           # serve o build de produção localmente
 
 ## Regras internas implementadas
 
-1. **Entrada direta na Pergunta 1:** uma pergunta por tela (`1 de 6` a `6 de 6`), avanço automático ao tocar em uma opção e botão `Voltar` a partir da pergunta 2 (e no topo do resultado).
-2. **Tela 4 sem clique extra:** o insight aparece integrado acima da pergunta 4.
-3. **Retomada da Pergunta 1:** linha curta acima do diagnóstico na página final (*“Na sua última palestra, você…”*).
+1. **Entrada direta na Pergunta 1:** uma pergunta por tela (`1 de 6` a `6 de 6`), avanço automático ao tocar em uma opção e botão `Voltar`.
+2. **Tela própria de insight após a Pergunta 3:** exibida fora da contagem das perguntas; ao tocar em **Continuar**, abre a Pergunta 4 (`4 de 6`) sozinha.
+3. **Retomada da Pergunta 1 e adaptação para iniciantes:** a frase acima do diagnóstico retoma a alternativa marcada na Q1. Quem marcou *“Nunca usei esse formato para vender.”* recebe uma orientação prática para começar, sem qualquer referência a uma palestra anterior.
 4. **Pontuação (Q2 a Q5):** 1ª opção = `2` pontos, 2ª = `1` ponto, 3ª = `0` pontos.
    - `Oferta` = nota da Q2
    - `Roteiro` = nota da Q3
    - `Organização` = média de Q4 e Q5
 5. **Escolha do resultado e desempate:**
-   - Todas as notas zero → **Estrutura montada** (*“Descubra o que já funciona”*).
+   - Todas as notas zero → **Estrutura montada** (ou **Primeiro encontro** para quem nunca vendeu nesse formato).
    - Maior nota vence; em empate, usa a preferência da Q6 se estiver entre os temas empatados; persistindo o empate, segue a ordem `oferta` → `roteiro` → `organização`.
-   - Quando `Organização` vence: `nota Q4 > nota Q5` exibe foco no convite (*“Comece pela lista de convidados”*); nos demais casos (`Q4 <= Q5`), exibe foco no retorno (*“Combine o próximo passo na saída”*).
+   - Quando `Organização` vence: `nota Q4 > nota Q5` exibe foco no convite; nos demais casos (`Q4 <= Q5`), exibe foco no retorno.
+6. **Convite somente após o diagnóstico:** aparece exclusivamente na tela final, logo abaixo do diagnóstico.
 
 ## Rastreamento de eventos
 
@@ -50,10 +51,11 @@ Eventos disparados (uma vez por sessão, com `eventID` e push em `window.dataLay
 - `PageView` (Meta padrão `PageView`)
 - `QuizStart` (ao responder a Q1)
 - `QuizQuestionAnswered` (`{ question_number: 1..6 }`)
+- `QuizMidpoint` (ao visualizar a tela de insight após Q3)
 - `QuizComplete` (ao concluir a Q6)
 - `QuizResultViewed` (opcionalmente envia `result_key` se `VITE_SEND_RESULT_THEME=true`)
 - `TicketClick` (enviado à Meta como `InitiateCheckout`)
-- `RegistrationComplete` (enviado à Meta como `CompleteRegistration` caso a plataforma redirecione de volta com `?inscricao=confirmada` ou `#inscricao-confirmada`; caso a inscrição termine na própria plataforma externa, instale o Pixel/CAPI diretamente lá).
+- `RegistrationComplete` (enviado à Meta como `CompleteRegistration` caso a plataforma redirecione de volta com `?inscricao=confirmada` ou `#inscricao-confirmada`).
 
 ## Pendências antes de publicar
 

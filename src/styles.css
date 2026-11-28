@@ -274,9 +274,21 @@ main.is-result {
 
 /* ---------- Pergunta e opções ---------- */
 
+.question-intro {
+  margin-bottom: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.48;
+  color: var(--muted);
+}
+
 .question-title {
   font-size: clamp(23px, 5vw, 30px);
   color: var(--graphite);
+}
+
+.question-highlight {
+  color: #9e6f16;
 }
 
 .options {

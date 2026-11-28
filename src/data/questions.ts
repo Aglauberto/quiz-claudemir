@@ -1,6 +1,8 @@
 export interface Question {
   id: string;
+  intro?: string;
   title: string;
+  highlight?: string;
   options: readonly string[];
 }
 
@@ -13,6 +15,8 @@ export const INSIGHT_SCREEN = {
 export const QUESTIONS: readonly Question[] = [
   {
     id: 'q1',
+    intro:
+      'Faça o diagnóstico e descubra qual é o gargalo que está travando o seu crescimento profissional.',
     title: 'Quando foi a última vez que você fechou uma venda a partir de uma palestra, aula ou evento?',
     options: [
       'Nos últimos 3 meses.',
@@ -25,6 +29,7 @@ export const QUESTIONS: readonly Question[] = [
     id: 'q2',
     title:
       'Imagine que, no fim de uma aula sua, alguém diga: “Tenho esse problema. Como você pode me ajudar?” O que você responderia?',
+    highlight: '“Tenho esse problema. Como você pode me ajudar?”',
     options: [
       'Precisaria pensar no que oferecer.',
       'Falaria dos serviços que ofereço.',

@@ -7,6 +7,19 @@ interface Props {
   onChoose: (index: number) => void;
 }
 
+function renderTitle(title: string, highlight?: string) {
+  if (!highlight) return title;
+  const idx = title.indexOf(highlight);
+  if (idx === -1) return title;
+  return (
+    <>
+      {title.slice(0, idx)}
+      <span className="question-highlight">{highlight}</span>
+      {title.slice(idx + highlight.length)}
+    </>
+  );
+}
+
 export function QuestionScreen({ question, value, onChoose }: Props) {
   const headingId = `${question.id}-heading`;
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -29,8 +42,10 @@ export function QuestionScreen({ question, value, onChoose }: Props) {
 
   return (
     <section className="question" aria-labelledby={headingId}>
+      {question.intro && <p className="question-intro">{question.intro}</p>}
+
       <h1 id={headingId} className="question-title" tabIndex={-1} data-screen-heading>
-        {question.title}
+        {renderTitle(question.title, question.highlight)}
       </h1>
 
       <div className="options" role="radiogroup" aria-labelledby={headingId}>

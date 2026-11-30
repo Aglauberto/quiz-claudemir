@@ -8,10 +8,7 @@ import { IntroScreen } from './components/IntroScreen';
 import { Progress } from './components/Progress';
 import { QuestionScreen } from './components/QuestionScreen';
 import { ResultInviteScreen } from './components/ResultInviteScreen';
-import { INVITE } from './data/invite';
 import { QUESTIONS, TOTAL_QUESTIONS } from './data/questions';
-import { hasRegistrationConfirmationSignal } from './lib/checkout';
-import { config } from './lib/config';
 import { diagnose, isComplete, isValidAnswerForQuestion } from './lib/scoring';
 import { loadSession, saveSession } from './lib/storage';
 import { track } from './lib/tracking';
@@ -96,16 +93,9 @@ export default function App() {
 
   useEffect(() => saveSession(STATE_KEY, state), [state]);
 
-  // Rastreamento inicial e eventual confirmação de inscrição vinda da plataforma.
+  // Evento 1: PageView — disparado uma única vez quando o visitante acessa a página do quiz.
   useEffect(() => {
     track('PageView', undefined, { once: 'pageview', scope: 'page' });
-    if (hasRegistrationConfirmationSignal(window.location.search, window.location.hash)) {
-      track(
-        'RegistrationComplete',
-        { content_name: INVITE.title, ticket_mode: config.ticket.effectiveMode },
-        { once: 'registration_complete' },
-      );
-    }
   }, []);
 
   // Sincroniza histórico do navegador para permitir o botão físico/gesto de Voltar no celular.
@@ -136,22 +126,15 @@ export default function App() {
     );
   }, [state.pos]);
 
+  // Evento 2: QuizComplete — disparado uma única vez quando o visitante conclui todas as perguntas e visualiza o resultado.
   useEffect(() => {
-    if (step === 'insight') {
-      track('QuizMidpoint', undefined, { once: 'midpoint' });
-    }
     if (step === 'result' && diagnosis) {
-      track(
-        'QuizResultViewed',
-        config.sendResultTheme ? { result_key: diagnosis.resultKey } : undefined,
-        { once: 'result' },
-      );
+      track('QuizComplete', undefined, { once: 'quiz_complete', scope: 'session' });
     }
   }, [step, diagnosis]);
 
   const startQuiz = useCallback(() => {
     clearAdvanceTimer();
-    track('QuizStart', { content_name: 'Quiz Palestra Magnetica 10K' }, { once: 'start' });
     setState((s) => {
       const nextPos = 1;
       try {
@@ -192,10 +175,6 @@ export default function App() {
   const submitQuestion = useCallback(() => {
     if (qi === null) return;
     if (state.answers[qi] === null) return;
-    track('QuizQuestionAnswered', { question_number: qi + 1 }, { once: `q${qi + 1}` });
-    if (qi === TOTAL_QUESTIONS - 1) {
-      track('QuizComplete', undefined, { once: 'complete' });
-    }
     advanceStep();
   }, [qi, state.answers, advanceStep]);
 
@@ -215,11 +194,6 @@ export default function App() {
 
       if (requiresExplicitSubmit) {
         return;
-      }
-
-      track('QuizQuestionAnswered', { question_number: qi + 1 }, { once: `q${qi + 1}` });
-      if (qi === TOTAL_QUESTIONS - 1) {
-        track('QuizComplete', undefined, { once: 'complete' });
       }
 
       const advance = () => {

@@ -5,10 +5,10 @@ interface Props {
   onContinue: () => void;
 }
 
-const TOTAL_AUDIENCE = 40;
-const HIGHLIGHTED_SEATS = new Set([3, 17, 22, 35]);
+const TOTAL_PROFILES = 30;
+const HIGHLIGHTED_PROFILES = new Set([3, 14, 21, 26]);
 
-function PersonIcon({ active, delayIndex }: { active: boolean; delayIndex: number }) {
+function SpeakerIcon({ active, delayIndex }: { active: boolean; delayIndex: number }) {
   return (
     <span
       className={`audience-person${active ? ' is-active' : ''}`}
@@ -54,29 +54,39 @@ export function InsightScreen({ onBack, onContinue }: Props) {
 
       <section className="insight-card" aria-labelledby="insight-heading">
         <h1 id="insight-heading" className="insight-title" tabIndex={-1} data-screen-heading>
-          E se o problema começar <span className="insight-title-accent">antes da palestra?</span>
+          {INSIGHT_SCREEN.titlePrefix}
+          <span className="insight-title-accent">{INSIGHT_SCREEN.titleAccent}</span>
+          {INSIGHT_SCREEN.titleSuffix}
         </h1>
 
         <div className="audience-visual" aria-hidden="true">
-          <div className="audience-stage" />
-          <div className="audience-grid">
-            {Array.from({ length: TOTAL_AUDIENCE }, (_, i) => {
-              const isActive = HIGHLIGHTED_SEATS.has(i);
+          <div className="audience-grid is-market-grid">
+            {Array.from({ length: TOTAL_PROFILES }, (_, i) => {
+              const isActive = HIGHLIGHTED_PROFILES.has(i);
               const delayIdx = isActive ? activeCounter++ : 0;
-              return <PersonIcon key={i} active={isActive} delayIndex={delayIdx} />;
+              return <SpeakerIcon key={i} active={isActive} delayIndex={delayIdx} />;
             })}
+          </div>
+          <div className="audience-legend">
+            <span className="legend-item">
+              <span className="legend-dot is-muted" />
+              {INSIGHT_SCREEN.legendMuted}
+            </span>
+            <span className="legend-item is-active">
+              <span className="legend-dot is-gold" />
+              {INSIGHT_SCREEN.legendActive}
+            </span>
           </div>
         </div>
 
         <p className="insight-body">
-          Imagine uma sala com <strong>40 pessoas</strong>.{' '}
-          <strong className="insight-highlight">Só 4 vivem o problema</strong> que seu serviço resolve.
-          Mesmo que as 40 gostem da palestra, sua oferta faz sentido para poucas delas.
+          Empresas, eventos e grupos buscam palestrantes o ano inteiro. Mesmo assim, bons
+          profissionais ficam de fora — ou recebem <strong>apenas elogios</strong> — por não
+          organizarem o que sabem em um{' '}
+          <strong className="insight-highlight">formato que o mercado queira contratar</strong>.
         </p>
 
-        <p className="insight-punchline">
-          A venda começa na escolha de quem você convida.
-        </p>
+        <p className="insight-punchline">{INSIGHT_SCREEN.punchline}</p>
 
         <button type="button" className="btn btn-primary btn-insight" onClick={onContinue}>
           {INSIGHT_SCREEN.ctaLabel}

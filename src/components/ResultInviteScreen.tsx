@@ -1,10 +1,10 @@
-import type { MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { INVITE, type InvitePillar } from '../data/invite';
 import { resolveResultContent } from '../data/results';
 import { buildTicketUrl } from '../lib/checkout';
 import { config } from '../lib/config';
 import type { Diagnosis } from '../lib/scoring';
-import { track } from '../lib/tracking';
+import { CONSENT_CHANGED_EVENT, track } from '../lib/tracking';
 import { getUtms } from '../lib/utm';
 
 interface Props {
@@ -55,24 +55,50 @@ function PillarIcon({ kind }: { kind: InvitePillar['key'] }) {
   );
 }
 
+function FormattedParagraph({ text }: { text: string }) {
+  const tokens = text.split(/(\*\*[^*]+\*\*|==[^=]+==)/g);
+  return (
+    <p className="result-phrase">
+      {tokens.map((token, idx) => {
+        if (token.startsWith('**') && token.endsWith('**')) {
+          return (
+            <strong key={idx} className="result-bold">
+              {token.slice(2, -2)}
+            </strong>
+          );
+        }
+        if (token.startsWith('==') && token.endsWith('==')) {
+          return (
+            <strong key={idx} className="result-accent">
+              {token.slice(2, -2)}
+            </strong>
+          );
+        }
+        return token;
+      })}
+    </p>
+  );
+}
+
 export function ResultInviteScreen({ diagnosis, onBack }: Props) {
+  const [, setConsentTick] = useState(0);
+
+  useEffect(() => {
+    const onConsentChange = () => setConsentTick((n) => n + 1);
+    window.addEventListener(CONSENT_CHANGED_EVENT, onConsentChange);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, onConsentChange);
+  }, []);
+
   const result = resolveResultContent(diagnosis.resultKey);
   const ticketHref = config.ticketUrl ? buildTicketUrl(config.ticketUrl, getUtms()) : null;
 
+  // Evento 3: CheckoutClick — disparado quando o visitante clica no botão rumo ao checkout da Kiwify.
   const handleTicketClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (!ticketHref) {
       e.preventDefault();
       return;
     }
-    const params: Record<string, string | number> = {
-      content_name: INVITE.title,
-      ticket_mode: config.ticket.effectiveMode,
-    };
-    if (config.ticket.numericPrice !== undefined) {
-      params.value = config.ticket.numericPrice;
-      params.currency = 'BRL';
-    }
-    track('TicketClick', params);
+    track('CheckoutClick', undefined, { once: 'checkout_click', scope: 'session' });
   };
 
   const pendingTitle = ticketHref
@@ -108,7 +134,11 @@ export function ResultInviteScreen({ diagnosis, onBack }: Props) {
         <h1 id="result-heading" className="result-title" tabIndex={-1} data-screen-heading>
           {result.title}
         </h1>
-        <p className="result-phrase">{result.phrase}</p>
+        <div className="result-paragraphs">
+          {result.paragraphs.map((paragraph) => (
+            <FormattedParagraph key={paragraph} text={paragraph} />
+          ))}
+        </div>
       </section>
 
       <section id="convite" className="invite-card" aria-labelledby="invite-heading">

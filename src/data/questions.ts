@@ -14,9 +14,13 @@ export const INTRO_SCREEN = {
 } as const;
 
 export const INSIGHT_SCREEN = {
-  title: 'E se o problema começar antes da palestra?',
-  body: 'Imagine uma sala com 40 pessoas. Só 4 vivem o problema que seu serviço resolve. Mesmo que as 40 gostem da palestra, sua oferta faz sentido para poucas delas.',
-  punchline: 'A venda começa na escolha de quem você convida.',
+  titlePrefix: 'No mercado de palestras, ',
+  titleAccent: 'saber muito não basta',
+  titleSuffix: ' para ser contratado.',
+  legendMuted: 'Têm ótimo conteúdo',
+  legendActive: 'Sabem posicionar e vender',
+  punchline:
+    'Quando você une palestra estruturada e oferta clara, seu conhecimento passa a gerar renda.',
   ctaLabel: 'Continuar',
 } as const;
 

@@ -1,18 +1,25 @@
 import { parseUtms, type Utms } from './checkout';
-import { loadSession, saveSession } from './storage';
+import { loadSession, removeSession, saveSession } from './storage';
+import { getConsent, UTM_STORAGE_KEY } from './tracking';
 
-const UTM_KEY = 'pm10k_utms_v1';
-
-/** Captura UTMs da URL de entrada e guarda na sessão (novas UTMs substituem as anteriores). */
+/**
+ * Captura parâmetros UTM e fbclid da URL de entrada e guarda na sessão,
+ * respeitando as permissões de rastreamento do visitante.
+ */
 export function captureUtms(): Utms {
+  if (getConsent() === 'denied') {
+    removeSession(UTM_STORAGE_KEY);
+    return {};
+  }
   const fromUrl = parseUtms(window.location.search);
   if (Object.keys(fromUrl).length > 0) {
-    saveSession(UTM_KEY, fromUrl);
+    saveSession(UTM_STORAGE_KEY, fromUrl);
     return fromUrl;
   }
   return getUtms();
 }
 
 export function getUtms(): Utms {
-  return loadSession<Utms>(UTM_KEY) ?? {};
+  if (getConsent() === 'denied') return {};
+  return loadSession<Utms>(UTM_STORAGE_KEY) ?? {};
 }

@@ -1,4 +1,12 @@
-export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
+export const UTM_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'fbclid',
+] as const;
+
 export type UtmKey = (typeof UTM_KEYS)[number];
 export type Utms = Partial<Record<UtmKey, string>>;
 
@@ -30,8 +38,8 @@ export function validateTicketUrl(raw: string | undefined | null, allowHttp = fa
 }
 
 /**
- * Acrescenta as UTMs capturadas à URL da plataforma sem sobrescrever parâmetros
- * já existentes e preservando caminho e #hash.
+ * Acrescenta os parâmetros UTM e fbclid capturados à URL do checkout (ex.: Kiwify)
+ * sem sobrescrever parâmetros já existentes e preservando caminho e #hash.
  */
 export function buildTicketUrl(base: string, utms: Utms): string {
   const url = new URL(base);
@@ -40,25 +48,4 @@ export function buildTicketUrl(base: string, utms: Utms): string {
     if (value && !url.searchParams.has(key)) url.searchParams.set(key, value);
   }
   return url.toString();
-}
-
-/**
- * Verifica se a plataforma externa redirecionou de volta informando inscrição concluída
- * (ex.: ?inscricao=confirmada, ?inscricao=concluida, ?registration=complete ou #inscricao-confirmada).
- */
-export function hasRegistrationConfirmationSignal(search: string, hash = ''): boolean {
-  const params = new URLSearchParams(search);
-  const inscricao = params.get('inscricao')?.trim().toLowerCase();
-  const registration = params.get('registration')?.trim().toLowerCase();
-  const normalizedHash = hash.replace(/^#/, '').trim().toLowerCase();
-
-  return (
-    inscricao === 'confirmada' ||
-    inscricao === 'concluida' ||
-    inscricao === '1' ||
-    registration === 'complete' ||
-    registration === 'confirmed' ||
-    normalizedHash === 'inscricao-confirmada' ||
-    normalizedHash === 'inscricao-concluida'
-  );
 }

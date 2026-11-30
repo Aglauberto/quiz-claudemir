@@ -260,6 +260,10 @@ main.is-result {
 
 .intro-title-accent {
   color: var(--petrol);
+  text-decoration: underline;
+  text-decoration-color: #eab308;
+  text-decoration-thickness: 3.5px;
+  text-underline-offset: 5px;
 }
 
 .intro-subtitle {
@@ -315,14 +319,47 @@ main.is-result {
   background: #f7f9fa;
 }
 
-.audience-stage {
-  width: 44%;
-  max-width: 160px;
-  height: 5px;
-  margin: 0 auto 16px;
-  border-radius: 99px;
-  background: var(--line-strong);
-  opacity: 0.7;
+.audience-grid.is-market-grid {
+  max-width: 380px;
+}
+
+.audience-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-item.is-active {
+  color: #8f6312;
+  font-weight: 650;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.legend-dot.is-muted {
+  background: #cdd6df;
+}
+
+.legend-dot.is-gold {
+  background: var(--gold);
 }
 
 .audience-grid {
@@ -543,11 +580,26 @@ main.is-result {
   color: var(--petrol);
 }
 
+.result-paragraphs {
+  margin-top: 16px;
+  display: grid;
+  gap: 14px;
+}
+
 .result-phrase {
-  margin-top: 14px;
   font-size: 17.5px;
-  line-height: 1.58;
+  line-height: 1.62;
   color: var(--ink-2);
+}
+
+.result-bold {
+  font-weight: 650;
+  color: var(--graphite);
+}
+
+.result-accent {
+  font-weight: 700;
+  color: #966813;
 }
 
 /* ---------- Convite comum a todos (Card Azul-Petróleo) ---------- */

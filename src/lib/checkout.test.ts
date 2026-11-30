@@ -1,41 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildTicketUrl,
-  hasRegistrationConfirmationSignal,
-  parseUtms,
-  validateTicketUrl,
-} from './checkout';
+import { buildTicketUrl, parseUtms, validateTicketUrl } from './checkout';
 
-describe('URL da plataforma, UTMs e retorno de inscrição', () => {
-  it('extrai apenas as chaves UTM esperadas', () => {
-    const utms = parseUtms('?utm_source=ig&utm_medium=paid&utm_campaign=pm10k&foo=bar');
+describe('URL do checkout (Kiwify), UTMs e fbclid', () => {
+  it('extrai todas as chaves UTM e o fbclid da URL de entrada', () => {
+    const utms = parseUtms(
+      '?utm_source=ig&utm_medium=paid&utm_campaign=pm10k&utm_content=ad1&utm_term=palestrante&fbclid=IwAR123abc&foo=bar',
+    );
     expect(utms).toEqual({
       utm_source: 'ig',
       utm_medium: 'paid',
       utm_campaign: 'pm10k',
+      utm_content: 'ad1',
+      utm_term: 'palestrante',
+      fbclid: 'IwAR123abc',
     });
   });
 
   it('valida HTTPS real e bloqueia domínios fictícios em produção', () => {
     expect(validateTicketUrl('')).toBeNull();
-    expect(validateTicketUrl('http://plat.com/evento')).toBeNull();
+    expect(validateTicketUrl('http://pay.kiwify.com.br/abc')).toBeNull();
     expect(validateTicketUrl('http://localhost:3000/evento', true)).toBe('http://localhost:3000/evento');
     expect(validateTicketUrl('https://exemplo.com.br/evento')).toBeNull();
-    expect(validateTicketUrl('https://plataforma.app/pm10k')).toBe('https://plataforma.app/pm10k');
+    expect(validateTicketUrl('https://pay.kiwify.com.br/xyz123')).toBe('https://pay.kiwify.com.br/xyz123');
   });
 
-  it('anexa UTMs sem sobrescrever parâmetros existentes e preserva hash', () => {
-    const finalUrl = buildTicketUrl('https://plataforma.app/pm10k?utm_source=fixo&lote=1#form', {
+  it('preserva UTMs e fbclid no redirecionamento para a Kiwify sem sobrescrever parâmetros existentes', () => {
+    const finalUrl = buildTicketUrl('https://pay.kiwify.com.br/xyz123?utm_source=fixo&afid=99#checkout', {
       utm_source: 'ig',
-      utm_campaign: 'quiz',
+      utm_campaign: 'quiz_pm10k',
+      fbclid: 'IwZXh0bgNhZW0',
     });
-    expect(finalUrl).toBe('https://plataforma.app/pm10k?utm_source=fixo&lote=1&utm_campaign=quiz#form');
-  });
-
-  it('detecta sinal de inscrição concluída na URL de retorno', () => {
-    expect(hasRegistrationConfirmationSignal('?inscricao=confirmada')).toBe(true);
-    expect(hasRegistrationConfirmationSignal('?registration=complete')).toBe(true);
-    expect(hasRegistrationConfirmationSignal('', '#inscricao-confirmada')).toBe(true);
-    expect(hasRegistrationConfirmationSignal('?utm_source=ig')).toBe(false);
+    expect(finalUrl).toBe(
+      'https://pay.kiwify.com.br/xyz123?utm_source=fixo&afid=99&utm_campaign=quiz_pm10k&fbclid=IwZXh0bgNhZW0#checkout',
+    );
   });
 });

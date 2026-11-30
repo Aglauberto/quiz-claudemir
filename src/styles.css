@@ -232,7 +232,51 @@ main.is-result {
   transition: width 0.38s var(--ease);
 }
 
-/* ---------- Tela de Insight (entre perguntas 3 e 4) ---------- */
+/* ---------- Tela de Abertura ---------- */
+
+.intro-screen {
+  padding-top: clamp(8px, 4vh, 32px);
+}
+
+.intro-card {
+  padding: 34px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 560px) {
+  .intro-card {
+    padding: 44px 40px;
+  }
+}
+
+.intro-title {
+  font-size: clamp(25px, 5.6vw, 35px);
+  line-height: 1.18;
+  color: var(--graphite);
+}
+
+.intro-title-accent {
+  color: var(--petrol);
+}
+
+.intro-subtitle {
+  margin-top: 16px;
+  font-size: clamp(17px, 2.5vw, 19px);
+  line-height: 1.54;
+  color: var(--ink-2);
+}
+
+.btn-intro-start {
+  width: 100%;
+  min-height: 58px;
+  margin-top: 28px;
+  font-size: 17px;
+}
+
+/* ---------- Tela de Insight (no meio do quiz) ---------- */
 
 .insight-topbar {
   margin-bottom: 18px;
@@ -363,21 +407,26 @@ main.is-result {
 
 /* ---------- Pergunta e opções ---------- */
 
-.question-intro {
-  margin-bottom: 10px;
-  font-size: 14.5px;
-  font-weight: 500;
-  line-height: 1.48;
-  color: var(--muted);
-}
-
 .question-title {
   font-size: clamp(23px, 5vw, 30px);
   color: var(--graphite);
 }
 
-.question-highlight {
-  color: #9e6f16;
+.question-subtitle {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.question-submit-wrap {
+  margin-top: 24px;
+}
+
+.btn-submit-result {
+  width: 100%;
+  min-height: 58px;
+  font-size: 17px;
 }
 
 .options {
@@ -608,15 +657,16 @@ main.is-result {
   color: var(--gold-bright);
 }
 
-.invite-ticket {
+.invite-price {
   margin-top: 22px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(224, 187, 107, 0.35);
-  background: rgba(224, 187, 107, 0.11);
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 187, 107, 0.38);
+  background: rgba(224, 187, 107, 0.12);
   text-align: center;
-  font-size: 15px;
-  font-weight: 650;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--gold-bright);
 }
 
@@ -796,7 +846,13 @@ main.is-result {
   }
 }
 
-.btn:disabled,
+.btn:disabled {
+  background: #d7e0e6;
+  color: #657380;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
 .invite-card .btn-cta:disabled {
   background: rgba(255, 255, 255, 0.16);
   color: rgba(255, 255, 255, 0.65);

@@ -7,8 +7,8 @@ const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const pixelId = clean(env.VITE_META_PIXEL_ID);
 const rawTicketUrl = clean(env.VITE_TICKET_URL) || clean(env.VITE_CHECKOUT_URL);
 const ticketDisplay = resolveTicketDisplay(
-  clean(env.VITE_TICKET_MODE) || 'cortesia',
-  clean(env.VITE_TICKET_PRICE),
+  clean(env.VITE_TICKET_MODE) || 'pago',
+  clean(env.VITE_TICKET_PRICE) || '67',
 );
 
 /** Configuração do quiz e do workshop, sobrescrevível via variáveis VITE_*. */

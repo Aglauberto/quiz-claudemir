@@ -1,76 +1,68 @@
 export interface Question {
   id: string;
-  intro?: string;
   title: string;
-  highlight?: string;
+  subtitle?: string;
+  submitLabel?: string;
   options: readonly string[];
 }
 
+export const INTRO_SCREEN = {
+  title: 'O que falta para você transformar seu conhecimento em palestras que geram renda?',
+  titleAccent: 'palestras que geram renda?',
+  subtitle: 'Responda 4 perguntas e identifique seu principal desafio para avançar como palestrante.',
+  ctaLabel: 'Começar diagnóstico',
+} as const;
+
 export const INSIGHT_SCREEN = {
   title: 'E se o problema começar antes da palestra?',
-  body: 'Imagine uma sala com 40 pessoas. Só 4 vivem o problema que seu serviço resolve. Mesmo que as 40 gostem da palestra, sua oferta faz sentido para poucas delas. A venda começa na escolha de quem você convida.',
+  body: 'Imagine uma sala com 40 pessoas. Só 4 vivem o problema que seu serviço resolve. Mesmo que as 40 gostem da palestra, sua oferta faz sentido para poucas delas.',
+  punchline: 'A venda começa na escolha de quem você convida.',
   ctaLabel: 'Continuar',
 } as const;
 
 export const QUESTIONS: readonly Question[] = [
   {
     id: 'q1',
-    intro:
-      'Faça o diagnóstico e descubra qual é o gargalo que está travando o seu crescimento profissional.',
-    title: 'Quando foi a última vez que você fechou uma venda a partir de uma palestra, aula ou evento?',
+    title: 'Qual destas situações melhor descreve seu momento com as palestras?',
     options: [
-      'Nos últimos 3 meses.',
-      'Há mais de 3 meses.',
-      'Já tentei vender assim, mas ainda não fechei.',
-      'Nunca usei esse formato para vender.',
+      'Quero começar, mas ainda não fiz minha primeira palestra.',
+      'Já palestrei, mas ainda não fui pago por isso.',
+      'Já recebo para palestrar, mas faltam contratações frequentes.',
+      'Já tenho contratações e quero ampliar meus resultados.',
     ],
   },
   {
     id: 'q2',
-    title:
-      'Imagine que, no fim de uma aula sua, alguém diga: “Tenho esse problema. Como você pode me ajudar?” O que você responderia?',
-    highlight: '“Tenho esse problema. Como você pode me ajudar?”',
+    title: 'Hoje, qual é sua maior dificuldade para ganhar dinheiro com palestras?',
+    subtitle: 'Selecione a principal.',
     options: [
-      'Precisaria pensar no que oferecer.',
-      'Falaria dos serviços que ofereço.',
-      'Indicaria um serviço e explicaria como ele ajudaria naquele caso.',
+      'Organizar meu conhecimento em uma palestra que as pessoas queiram contratar.',
+      'Encontrar quem contrata e conseguir oportunidades para palestrar.',
+      'Saber quanto cobrar e negociar sem desvalorizar meu trabalho.',
+      'Transformar o interesse do público em vendas dos meus serviços.',
     ],
   },
   {
     id: 'q3',
-    title: 'Você tem 30 minutos para falar com possíveis clientes. Em que momento apresentaria sua oferta?',
+    title: 'Pensando no seu momento com as palestras, o que mais incomoda você hoje?',
+    subtitle: 'Selecione a principal.',
     options: [
-      'Esperaria alguém perguntar pelo meu serviço.',
-      'Falaria do serviço no último slide.',
-      'Mostraria um caso durante a apresentação e faria o convite no final.',
+      'Ter conhecimento para compartilhar, mas não saber como começar.',
+      'Ver oportunidades passarem porque meu trabalho ainda é pouco conhecido.',
+      'Sentir que meu conhecimento é valorizado nos elogios, mas pouco na remuneração.',
+      'Investir tempo em apresentações que ainda não trazem o retorno que eu busco.',
     ],
   },
   {
     id: 'q4',
-    title: 'Se você organizasse um encontro para vender seu serviço, quem receberia o primeiro convite?',
+    title: 'Qual resultado você mais quer conquistar com suas palestras?',
+    subtitle: 'Selecione o principal.',
+    submitLabel: 'Ver meu resultado',
     options: [
-      'O maior número de pessoas que eu conseguisse chamar.',
-      'Quem já me acompanha e costuma participar.',
-      'Quem está tentando resolver o problema que eu atendo.',
-    ],
-  },
-  {
-    id: 'q5',
-    title: 'No fim do encontro, alguém diz: “Gostei, quero saber mais”. Como você encerraria essa conversa?',
-    options: [
-      'Deixaria meu contato e esperaria a pessoa chamar.',
-      'Pegaria o contato para mandar uma mensagem depois.',
-      'Combinaria com ela o próximo passo e uma data.',
-    ],
-  },
-  {
-    id: 'q6',
-    title: 'Se você fosse vender em uma palestra ou evento amanhã, qual parte daria mais trabalho?',
-    options: [
-      'Explicar por que vale a pena contratar meu serviço.',
-      'Passar do conteúdo para a oferta de um jeito natural.',
-      'Reunir possíveis clientes e retomar as conversas depois.',
-      'Já faço essas etapas. Quero entender onde perco vendas.',
+      'Conseguir minha primeira contratação como palestrante.',
+      'Ser reconhecido na minha área e receber mais convites.',
+      'Ter mais frequência de contratações e aumentar minha renda.',
+      'Vender meus treinamentos, mentorias ou consultorias pelo palco.',
     ],
   },
 ];

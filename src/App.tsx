@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConsentBanner } from './components/ConsentBanner';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { InsightScreen } from './components/InsightScreen';
+import { IntroScreen } from './components/IntroScreen';
 import { Progress } from './components/Progress';
 import { QuestionScreen } from './components/QuestionScreen';
 import { ResultInviteScreen } from './components/ResultInviteScreen';
@@ -15,13 +17,13 @@ import { loadSession, saveSession } from './lib/storage';
 import { track } from './lib/tracking';
 
 /**
- * A tela de insight fica entre a pergunta 3 (q2) e a pergunta 4 (q3), fora da contagem 1..6.
- * O convite para o workshop aparece somente depois do diagnóstico (step 'result').
+ * Fluxo do quiz (4 perguntas + tela de insight no meio):
+ * Abertura ('intro') -> Q1 -> Q2 -> Insight (fora da contagem) -> Q3 -> Q4 (botão Ver meu resultado) -> Resultado + Oferta.
  */
-export const SEQUENCE = ['q0', 'q1', 'q2', 'insight', 'q3', 'q4', 'q5', 'result'] as const;
+export const SEQUENCE = ['intro', 'q0', 'q1', 'insight', 'q2', 'q3', 'result'] as const;
 type Step = (typeof SEQUENCE)[number];
 
-const STATE_KEY = 'pm10k_quiz_state_v2';
+const STATE_KEY = 'pm10k_quiz_state_v3';
 const AUTO_ADVANCE_MS = 190;
 
 interface QuizState {
@@ -68,6 +70,8 @@ function prefersReducedMotion(): boolean {
     return false;
   }
 }
+
+void ErrorBoundary;
 
 export default function App() {
   const [state, setState] = useState<QuizState>(restoreState);
@@ -145,6 +149,20 @@ export default function App() {
     }
   }, [step, diagnosis]);
 
+  const startQuiz = useCallback(() => {
+    clearAdvanceTimer();
+    track('QuizStart', { content_name: 'Quiz Palestra Magnetica 10K' }, { once: 'start' });
+    setState((s) => {
+      const nextPos = 1;
+      try {
+        window.history.pushState({ quizPos: nextPos }, '');
+      } catch {
+        /* ignora */
+      }
+      return { ...s, pos: nextPos };
+    });
+  }, [clearAdvanceTimer]);
+
   const goBack = useCallback(() => {
     clearAdvanceTimer();
     setState((s) => {
@@ -158,7 +176,7 @@ export default function App() {
     });
   }, [clearAdvanceTimer]);
 
-  const continueFromInsight = useCallback(() => {
+  const advanceStep = useCallback(() => {
     clearAdvanceTimer();
     setState((s) => {
       const nextPos = clampReachablePos(s.pos + 1, s.answers);
@@ -171,10 +189,23 @@ export default function App() {
     });
   }, [clearAdvanceTimer]);
 
+  const submitQuestion = useCallback(() => {
+    if (qi === null) return;
+    if (state.answers[qi] === null) return;
+    track('QuizQuestionAnswered', { question_number: qi + 1 }, { once: `q${qi + 1}` });
+    if (qi === TOTAL_QUESTIONS - 1) {
+      track('QuizComplete', undefined, { once: 'complete' });
+    }
+    advanceStep();
+  }, [qi, state.answers, advanceStep]);
+
   const chooseOption = useCallback(
     (optionIdx: number) => {
       if (qi === null) return;
       clearAdvanceTimer();
+
+      const currentQuestion = QUESTIONS[qi];
+      const requiresExplicitSubmit = Boolean(currentQuestion.submitLabel);
 
       setState((s) => {
         const answers = [...s.answers];
@@ -182,9 +213,10 @@ export default function App() {
         return { ...s, answers };
       });
 
-      if (qi === 0) {
-        track('QuizStart', { content_name: 'Quiz Palestra Magnetica 10K' }, { once: 'start' });
+      if (requiresExplicitSubmit) {
+        return;
       }
+
       track('QuizQuestionAnswered', { question_number: qi + 1 }, { once: `q${qi + 1}` });
       if (qi === TOTAL_QUESTIONS - 1) {
         track('QuizComplete', undefined, { once: 'complete' });
@@ -214,26 +246,23 @@ export default function App() {
   );
 
   let screen;
-  if (qi !== null) {
+  if (step === 'intro') {
+    screen = <IntroScreen onStart={startQuiz} />;
+  } else if (qi !== null) {
     screen = (
       <QuestionScreen
         question={QUESTIONS[qi]}
         value={state.answers[qi]}
         onChoose={chooseOption}
+        onSubmit={submitQuestion}
       />
     );
   } else if (step === 'insight') {
-    screen = <InsightScreen onBack={goBack} onContinue={continueFromInsight} />;
+    screen = <InsightScreen onBack={goBack} onContinue={advanceStep} />;
   } else if (diagnosis) {
     screen = <ResultInviteScreen diagnosis={diagnosis} onBack={goBack} />;
   } else {
-    screen = (
-      <QuestionScreen
-        question={QUESTIONS[0]}
-        value={state.answers[0]}
-        onChoose={chooseOption}
-      />
-    );
+    screen = <IntroScreen onStart={startQuiz} />;
   }
 
   return (
@@ -244,7 +273,7 @@ export default function App() {
           <Progress
             current={qi + 1}
             total={TOTAL_QUESTIONS}
-            canGoBack={qi > 0}
+            canGoBack={state.pos > 0}
             onBack={goBack}
           />
         )}

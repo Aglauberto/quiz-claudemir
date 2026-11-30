@@ -9,34 +9,34 @@ export interface TicketDisplay {
 }
 
 export interface InvitePillar {
-  key: 'oferta' | 'roteiro' | 'evento';
+  key: 'palestra' | 'oferta' | 'oportunidades';
   label: string;
   text: string;
 }
 
 export const INVITE = {
-  headline: 'Seu próximo passo está aqui',
+  headline: 'Seu próximo passo para ganhar dinheiro com palestras.',
   title: 'Workshop presencial Palestra Magnética 10K',
   description:
-    'Quero te convidar para uma manhã de prática comigo. Vamos pegar a mentoria, a consultoria ou o treinamento que você quer vender e montar uma palestra em que o público entenda como contratar você.',
+    'Uma manhã prática com Claudemir Santos para transformar seu conhecimento em uma palestra que gera oportunidades de venda.',
   pillars: [
     {
+      key: 'palestra',
+      label: 'Palestra:',
+      text: 'organize seu conteúdo.',
+    },
+    {
       key: 'oferta',
-      label: 'Oferta',
-      text: 'Defina o que você vai vender e para quem.',
+      label: 'Oferta:',
+      text: 'apresente seus serviços com clareza.',
     },
     {
-      key: 'roteiro',
-      label: 'Roteiro',
-      text: 'Escreva como passar do conteúdo para o convite de compra.',
-    },
-    {
-      key: 'evento',
-      label: 'Plano do evento',
-      text: 'Escolha quem convidar e como retomar a conversa com os interessados.',
+      key: 'oportunidades',
+      label: 'Oportunidades:',
+      text: 'aprenda a planejar seu próprio evento e reunir possíveis clientes.',
     },
   ] as readonly InvitePillar[],
-  dateTime: '12 de dezembro de 2026, das 8h às 12h',
+  dateTime: '12/12/2026 · 8h às 12h',
   location: 'Vila Olímpia, São Paulo',
   speaker: {
     heading: 'Quem vai conduzir o workshop?',
@@ -57,26 +57,28 @@ function parseBrlAmount(cleanPrice: string): number | undefined {
 }
 
 /**
- * Resolve exclusivamente a condição comercial confirmada.
- * Padrão atual: cortesia para convidados.
+ * Resolve a condição comercial confirmada.
+ * Padrão atual do workshop: Ingresso pago de R$ 67 ("Garantir meu ingresso por R$ 67").
  */
 export function resolveTicketDisplay(mode: string, rawPrice: string): TicketDisplay {
   const normalizedMode = mode.trim().toLowerCase();
   const cleanPrice = cleanPriceText(rawPrice);
 
-  if (normalizedMode === 'pago' && cleanPrice.length > 0 && !cleanPrice.includes('[')) {
+  if (normalizedMode === 'cortesia') {
     return {
-      effectiveMode: 'pago',
-      ticketLine: `Ingresso presencial · R$ ${cleanPrice}`,
+      effectiveMode: 'cortesia',
       ctaLabel: 'Reservar meu ingresso',
       secondaryCtaLabel: 'Reservar meu ingresso',
-      numericPrice: parseBrlAmount(cleanPrice),
     };
   }
 
+  const effectivePrice = cleanPrice.length > 0 && !cleanPrice.includes('[') ? cleanPrice : '67';
+
   return {
-    effectiveMode: 'cortesia',
-    ctaLabel: 'Reservar meu ingresso',
-    secondaryCtaLabel: 'Reservar meu ingresso',
+    effectiveMode: 'pago',
+    ticketLine: `Ingresso: R$ ${effectivePrice}`,
+    ctaLabel: `Garantir meu ingresso por R$ ${effectivePrice}`,
+    secondaryCtaLabel: `Garantir meu ingresso por R$ ${effectivePrice}`,
+    numericPrice: parseBrlAmount(effectivePrice),
   };
 }

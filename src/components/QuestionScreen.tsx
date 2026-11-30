@@ -1,28 +1,17 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useRef, type FormEvent, type KeyboardEvent } from 'react';
 import type { Question } from '../data/questions';
 
 interface Props {
   question: Question;
   value: number | null;
   onChoose: (index: number) => void;
+  onSubmit?: () => void;
 }
 
-function renderTitle(title: string, highlight?: string) {
-  if (!highlight) return title;
-  const idx = title.indexOf(highlight);
-  if (idx === -1) return title;
-  return (
-    <>
-      {title.slice(0, idx)}
-      <span className="question-highlight">{highlight}</span>
-      {title.slice(idx + highlight.length)}
-    </>
-  );
-}
-
-export function QuestionScreen({ question, value, onChoose }: Props) {
+export function QuestionScreen({ question, value, onChoose, onSubmit }: Props) {
   const headingId = `${question.id}-heading`;
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const requiresSubmit = Boolean(question.submitLabel);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const count = question.options.length;
@@ -40,13 +29,20 @@ export function QuestionScreen({ question, value, onChoose }: Props) {
     }
   };
 
-  return (
-    <section className="question" aria-labelledby={headingId}>
-      {question.intro && <p className="question-intro">{question.intro}</p>}
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (requiresSubmit && value !== null && onSubmit) {
+      onSubmit();
+    }
+  };
 
+  return (
+    <form className="question" aria-labelledby={headingId} onSubmit={handleSubmit}>
       <h1 id={headingId} className="question-title" tabIndex={-1} data-screen-heading>
-        {renderTitle(question.title, question.highlight)}
+        {question.title}
       </h1>
+
+      {question.subtitle && <p className="question-subtitle">{question.subtitle}</p>}
 
       <div className="options" role="radiogroup" aria-labelledby={headingId}>
         {question.options.map((option, i) => {
@@ -80,6 +76,18 @@ export function QuestionScreen({ question, value, onChoose }: Props) {
           );
         })}
       </div>
-    </section>
+
+      {requiresSubmit && (
+        <div className="question-submit-wrap">
+          <button
+            type="submit"
+            className="btn btn-primary btn-submit-result"
+            disabled={value === null}
+          >
+            {question.submitLabel}
+          </button>
+        </div>
+      )}
+    </form>
   );
 }

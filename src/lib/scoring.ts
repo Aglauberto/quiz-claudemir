@@ -2,37 +2,25 @@ import { QUESTIONS, TOTAL_QUESTIONS } from '../data/questions';
 import { Q1_RECALL_LINES, type ResultKey } from '../data/results';
 
 /**
- * Regras internas do Quiz do Claudemir | Palestra Magnética 10K:
- * - Q1 (índice 0): retoma a experiência atual com vendas em palestras/aulas/eventos.
- *   Quem marca a 4ª opção ("Nunca usei esse formato para vender", índice 3) recebe orientação
- *   para começar (isFirstTime = true), sem referência a uma palestra anterior.
- * - Q2 a Q5 (índices 1 a 4): 1ª opção = 2 pontos, 2ª = 1 ponto, 3ª = 0 pontos.
- *   - Oferta = nota da Q2
- *   - Roteiro = nota da Q3
- *   - Organização = média da Q4 e da Q5
- * - Tema vencedor: maior nota.
- *   - Empate: preferência da Q6 (índice 5) se estiver entre os temas empatados.
- *   - Se persistir: ordem oferta -> roteiro -> organização.
- * - Se Organização vencer:
- *   - nota Q4 > nota Q5 -> "organizacao_convite"
- *   - demais casos (Q4 <= Q5) -> "organizacao_retorno"
- * - Se todas as notas forem zero -> "estrutura_montada".
+ * Regras de diagnóstico (4 perguntas com 4 alternativas simétricas cada):
+ * - Eixos de desafio:
+ *   0 = 'estrutura'     (começar / organizar o conhecimento em palestra contratável)
+ *   1 = 'oportunidades' (ser conhecido / encontrar contratantes e oportunidades)
+ *   2 = 'valorizacao'   (cobrar bem / sair só dos elogios / ter frequência e renda)
+ *   3 = 'conversao'     (vender treinamentos, mentorias ou consultorias pelo palco)
+ * - Pesos:
+ *   - Q2 (maior dificuldade hoje), Q3 (maior incômodo hoje) e Q4 (resultado mais desejado): +2 pontos cada
+ *   - Q1 (momento atual com as palestras): +1 ponto de contexto e linha de retomada
+ * - Desempate: eixo da Q2 (maior dificuldade) -> eixo da Q4 (objetivo principal) -> eixo da Q3 -> ordem padrão.
  */
 
-export const THEMES = ['oferta', 'roteiro', 'organizacao'] as const;
-export type Theme = (typeof THEMES)[number];
-export type Scores = Record<Theme, number>;
-
-const Q6_PREFERENCE: readonly (Theme | null)[] = ['oferta', 'roteiro', 'organizacao', null];
-const Q1_NEVER_USED_INDEX = 3;
+export const AXES: readonly ResultKey[] = ['estrutura', 'oportunidades', 'valorizacao', 'conversao'];
+export type Scores = Record<ResultKey, number>;
 
 export interface Diagnosis {
   resultKey: ResultKey;
-  isFirstTime: boolean;
   recallLine: string;
   scores: Scores;
-  q4Points: number;
-  q5Points: number;
 }
 
 export function isValidAnswerForQuestion(questionIndex: number, value: unknown): value is number {
@@ -49,57 +37,38 @@ export function isComplete(answers: readonly (number | null)[]): answers is numb
   );
 }
 
-/** Nas perguntas 2 a 5: 1ª opção (0) = 2 pts, 2ª (1) = 1 pt, 3ª (2) = 0 pts. */
-export function optionPoints(optionIndex: number): number {
-  if (optionIndex === 0) return 2;
-  if (optionIndex === 1) return 1;
-  return 0;
-}
-
 export function diagnose(answers: readonly number[]): Diagnosis {
-  const oferta = optionPoints(answers[1]);
-  const roteiro = optionPoints(answers[2]);
-  const q4Points = optionPoints(answers[3]);
-  const q5Points = optionPoints(answers[4]);
-  const organizacao = (q4Points + q5Points) / 2;
+  const scores: Scores = {
+    estrutura: 0,
+    oportunidades: 0,
+    valorizacao: 0,
+    conversao: 0,
+  };
 
-  const scores: Scores = { oferta, roteiro, organizacao };
-  const isFirstTime = answers[0] === Q1_NEVER_USED_INDEX;
-  const recallLine = Q1_RECALL_LINES[answers[0]] ?? Q1_RECALL_LINES[0];
+  const q1Axis = AXES[answers[0]] ?? 'estrutura';
+  const q2Axis = AXES[answers[1]] ?? 'estrutura';
+  const q3Axis = AXES[answers[2]] ?? 'estrutura';
+  const q4Axis = AXES[answers[3]] ?? 'estrutura';
 
-  if (oferta === 0 && roteiro === 0 && organizacao === 0) {
-    return {
-      resultKey: 'estrutura_montada',
-      isFirstTime,
-      recallLine,
-      scores,
-      q4Points,
-      q5Points,
-    };
-  }
+  scores[q1Axis] += 1;
+  scores[q2Axis] += 2;
+  scores[q3Axis] += 2;
+  scores[q4Axis] += 2;
 
-  const maxScore = Math.max(oferta, roteiro, organizacao);
-  const tiedThemes = THEMES.filter((theme) => scores[theme] === maxScore);
+  const tiePriority = (axis: ResultKey): number => {
+    if (axis === q2Axis) return 0;
+    if (axis === q4Axis) return 1;
+    if (axis === q3Axis) return 2;
+    return 3 + AXES.indexOf(axis);
+  };
 
-  const q6Preference = Q6_PREFERENCE[answers[5]] ?? null;
-  const winnerTheme: Theme =
-    q6Preference !== null && tiedThemes.includes(q6Preference) ? q6Preference : tiedThemes[0];
-
-  let resultKey: ResultKey;
-  if (winnerTheme === 'oferta') {
-    resultKey = 'oferta';
-  } else if (winnerTheme === 'roteiro') {
-    resultKey = 'roteiro';
-  } else {
-    resultKey = q4Points > q5Points ? 'organizacao_convite' : 'organizacao_retorno';
-  }
+  const ranking = [...AXES].sort(
+    (a, b) => scores[b] - scores[a] || tiePriority(a) - tiePriority(b),
+  );
 
   return {
-    resultKey,
-    isFirstTime,
-    recallLine,
+    resultKey: ranking[0],
+    recallLine: Q1_RECALL_LINES[answers[0]] ?? Q1_RECALL_LINES[0],
     scores,
-    q4Points,
-    q5Points,
   };
 }

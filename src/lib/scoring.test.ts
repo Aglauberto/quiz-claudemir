@@ -1,164 +1,102 @@
 import { describe, expect, it } from 'vitest';
 import { SEQUENCE, clampReachablePos } from '../App';
-import { resolveTicketDisplay } from '../data/invite';
-import { INSIGHT_SCREEN, QUESTIONS } from '../data/questions';
-import {
-  FIRST_TIME_RESULTS,
-  Q1_RECALL_LINES,
-  RESULTS,
-  resolveResultContent,
-  type ResultKey,
-} from '../data/results';
-import {
-  diagnose,
-  isComplete,
-  isValidAnswerForQuestion,
-  optionPoints,
-} from './scoring';
+import { INVITE, resolveTicketDisplay } from '../data/invite';
+import { INSIGHT_SCREEN, INTRO_SCREEN, QUESTIONS } from '../data/questions';
+import { Q1_RECALL_LINES, RESULTS, resolveResultContent } from '../data/results';
+import { diagnose, isComplete, isValidAnswerForQuestion } from './scoring';
 
-describe('sequência de telas e insight fora da contagem', () => {
-  it('posiciona a tela de insight exatamente entre a pergunta 3 (q2) e a pergunta 4 (q3)', () => {
-    expect(QUESTIONS).toHaveLength(6);
-    expect(SEQUENCE).toEqual(['q0', 'q1', 'q2', 'insight', 'q3', 'q4', 'q5', 'result']);
+describe('sequência de telas (Abertura + 4 perguntas + Insight no meio)', () => {
+  it('posiciona abertura no início, insight entre Q2 e Q3 (fora da contagem) e botão na Q4', () => {
+    expect(QUESTIONS).toHaveLength(4);
+    expect(SEQUENCE).toEqual(['intro', 'q0', 'q1', 'insight', 'q2', 'q3', 'result']);
+    expect(INTRO_SCREEN.title).toBe(
+      'O que falta para você transformar seu conhecimento em palestras que geram renda?',
+    );
     expect(INSIGHT_SCREEN.ctaLabel).toBe('Continuar');
+    expect(QUESTIONS[3].submitLabel).toBe('Ver meu resultado');
 
-    // Com Q1..Q3 respondidas (índices 0, 1, 2), permite alcançar 'insight' (pos 3) e 'q3' (pos 4), mas não 'q4' (pos 5)
-    expect(clampReachablePos(3, [0, 1, 2, null, null, null])).toBe(3);
-    expect(clampReachablePos(4, [0, 1, 2, null, null, null])).toBe(4);
-    expect(clampReachablePos(5, [0, 1, 2, null, null, null])).toBe(4);
+    // Com Q1 e Q2 respondidas (índices 0 e 1), alcança 'insight' (pos 3) e 'q2' (pos 4), mas não 'q3' (pos 5)
+    expect(clampReachablePos(3, [0, 1, null, null])).toBe(3);
+    expect(clampReachablePos(4, [0, 1, null, null])).toBe(4);
+    expect(clampReachablePos(5, [0, 1, null, null])).toBe(4);
   });
 });
 
-describe('pontuação e regras internas do Quiz do Claudemir', () => {
-  it('mapeia os pontos das perguntas 2 a 5 (1ª=2, 2ª=1, 3ª=0)', () => {
-    expect(optionPoints(0)).toBe(2);
-    expect(optionPoints(1)).toBe(1);
-    expect(optionPoints(2)).toBe(0);
-  });
-
-  it('valida quantidade de opções específica de cada pergunta (4 em Q1/Q6, 3 em Q2..Q5)', () => {
+describe('pontuação e diagnóstico das 4 perguntas', () => {
+  it('valida as 4 opções em cada uma das 4 perguntas', () => {
     expect(isValidAnswerForQuestion(0, 3)).toBe(true);
     expect(isValidAnswerForQuestion(0, 4)).toBe(false);
-    expect(isValidAnswerForQuestion(1, 2)).toBe(true);
-    expect(isValidAnswerForQuestion(1, 3)).toBe(false);
-    expect(isValidAnswerForQuestion(5, 3)).toBe(true);
-    expect(isComplete([0, 2, 2, 2, 2, 3])).toBe(true);
-    expect(isComplete([0, 3, 2, 2, 2, 3])).toBe(false);
+    expect(isValidAnswerForQuestion(3, 3)).toBe(true);
+    expect(isValidAnswerForQuestion(4, 0)).toBe(false);
+    expect(isComplete([0, 1, 2, 3])).toBe(true);
+    expect(isComplete([0, 1, 2, null])).toBe(false);
   });
 
-  it('retoma as novas alternativas da pergunta 1 acima do diagnóstico', () => {
-    expect(diagnose([0, 0, 2, 2, 2, 0]).recallLine).toBe(
-      'Você fechou uma venda a partir de palestra, aula ou evento nos últimos 3 meses.',
-    );
-    expect(diagnose([1, 0, 2, 2, 2, 0]).recallLine).toBe(
-      'Sua última venda a partir de palestra, aula ou evento foi há mais de 3 meses.',
-    );
-    expect(diagnose([2, 0, 2, 2, 2, 0]).recallLine).toBe(
-      'Você já tentou vender em palestra, aula ou evento, mas ainda não fechou.',
-    );
-    expect(diagnose([3, 0, 2, 2, 2, 0]).recallLine).toBe(
-      'Você ainda não usou palestras, aulas ou eventos para vender.',
-    );
+  it('retoma corretamente o momento marcado na Pergunta 1', () => {
     expect(Q1_RECALL_LINES).toHaveLength(4);
-  });
-
-  it('entrega orientação para começar sem referência a palestra anterior quando Q1 = "Nunca usei esse formato para vender"', () => {
-    const dFirst = diagnose([3, 2, 2, 2, 2, 3]);
-    expect(dFirst.isFirstTime).toBe(true);
-    expect(dFirst.recallLine).not.toMatch(/última palestra|palestra anterior/i);
-
-    const allKeys: ResultKey[] = [
-      'oferta',
-      'roteiro',
-      'organizacao_convite',
-      'organizacao_retorno',
-      'estrutura_montada',
-    ];
-    for (const key of allKeys) {
-      const content = resolveResultContent(key, true);
-      expect(content).toBe(FIRST_TIME_RESULTS[key]);
-      expect(`${content.title} ${content.phrase}`).not.toMatch(
-        /última palestra|próxima palestra|edição seguinte|já funciona/i,
-      );
-    }
-
-    // Para quem já usou ou tentou (Q1 = 0, 1 ou 2), mantém o diagnóstico padrão
-    const dExperienced = diagnose([0, 2, 2, 2, 2, 3]);
-    expect(dExperienced.isFirstTime).toBe(false);
-    expect(resolveResultContent(dExperienced.resultKey, dExperienced.isFirstTime)).toBe(
-      RESULTS.estrutura_montada,
+    expect(diagnose([0, 0, 0, 0]).recallLine).toBe(
+      'Você quer começar no palco, mas ainda não fez sua primeira palestra.',
+    );
+    expect(diagnose([1, 1, 1, 1]).recallLine).toBe(
+      'Você já palestrou, mas ainda não foi pago por isso.',
+    );
+    expect(diagnose([2, 2, 2, 2]).recallLine).toBe(
+      'Você já recebe para palestrar, mas busca contratações mais frequentes.',
+    );
+    expect(diagnose([3, 3, 3, 3]).recallLine).toBe(
+      'Você já tem contratações e quer ampliar os resultados das suas palestras.',
     );
   });
 
-  it('exibe "Estrutura montada" quando todas as notas (Q2..Q5) forem zero', () => {
-    const res = diagnose([0, 2, 2, 2, 2, 0]);
-    expect(res.scores).toEqual({ oferta: 0, roteiro: 0, organizacao: 0 });
-    expect(res.resultKey).toBe('estrutura_montada');
+  it('classifica cada um dos 4 desafios predominantes', () => {
+    expect(diagnose([0, 0, 0, 1]).resultKey).toBe('estrutura');
+    expect(diagnose([0, 1, 1, 3]).resultKey).toBe('oportunidades');
+    expect(diagnose([1, 2, 2, 0]).resultKey).toBe('valorizacao');
+    expect(diagnose([2, 3, 3, 1]).resultKey).toBe('conversao');
+
+    for (const key of ['estrutura', 'oportunidades', 'valorizacao', 'conversao'] as const) {
+      expect(resolveResultContent(key)).toBe(RESULTS[key]);
+    }
   });
 
-  it('escolhe o tema com maior nota isolada (Oferta, Roteiro ou Organização)', () => {
-    expect(diagnose([1, 0, 1, 1, 2, 2]).resultKey).toBe('oferta');
-    expect(diagnose([1, 1, 0, 0, 1, 0]).resultKey).toBe('roteiro');
-    expect(diagnose([1, 1, 1, 0, 0, 0]).resultKey).toBe('organizacao_retorno');
-  });
+  it('desempata priorizando a maior dificuldade declarada na Q2 e depois o objetivo da Q4', () => {
+    // 4 opções distintas: Q1=0 (+1), Q2=1 (+2), Q3=2 (+2), Q4=3 (+2) -> empate em 2 entre 1, 2 e 3 => Q2 vence ('oportunidades')
+    expect(diagnose([0, 1, 2, 3]).resultKey).toBe('oportunidades');
 
-  it('quando Organização vence, diferencia foco no convite (Q4 > Q5) de foco no retorno (Q4 <= Q5)', () => {
-    const convite = diagnose([0, 2, 2, 0, 1, 3]);
-    expect(convite.scores.organizacao).toBe(1.5);
-    expect(convite.resultKey).toBe('organizacao_convite');
-
-    const retornoMenor = diagnose([0, 2, 2, 1, 0, 3]);
-    expect(retornoMenor.resultKey).toBe('organizacao_retorno');
-
-    const retornoIgual = diagnose([0, 2, 2, 1, 1, 3]);
-    expect(retornoIgual.resultKey).toBe('organizacao_retorno');
-  });
-
-  it('desempata usando a preferência da pergunta 6 quando ela está entre os temas empatados', () => {
-    expect(diagnose([0, 0, 0, 0, 0, 0]).resultKey).toBe('oferta');
-    expect(diagnose([0, 0, 0, 0, 0, 1]).resultKey).toBe('roteiro');
-    expect(diagnose([0, 0, 0, 0, 0, 2]).resultKey).toBe('organizacao_retorno');
-    expect(diagnose([0, 2, 1, 0, 2, 2]).resultKey).toBe('organizacao_convite');
-  });
-
-  it('usa a ordem oferta -> roteiro -> organização quando o empate persiste', () => {
-    expect(diagnose([0, 0, 0, 2, 2, 2]).resultKey).toBe('oferta');
-    expect(diagnose([0, 0, 0, 2, 2, 3]).resultKey).toBe('oferta');
-    expect(diagnose([0, 2, 1, 1, 1, 0]).resultKey).toBe('roteiro');
-    expect(diagnose([0, 2, 1, 0, 2, 3]).resultKey).toBe('roteiro');
+    // Empate em 3 pontos entre Q1+Q3 (0: 1+2=3) e Q4? Não, Q4 sozinha tem 2.
+    // Empate em 2 pontos entre Q2=3 (+2) e Q4=2 (+2) quando Q1=0 (+1) e Q3=0 (+2) -> 0 tem 3 pts e vence ('estrutura')
+    expect(diagnose([0, 3, 0, 2]).resultKey).toBe('estrutura');
   });
 });
 
-describe('condição comercial do convite', () => {
-  it('usa "Reservar meu ingresso" sem faixa de cortesia por padrão', () => {
+describe('oferta do workshop por R$ 67', () => {
+  it('exibe os textos do novo convite e Ingresso: R$ 67 por padrão', () => {
+    expect(INVITE.headline).toBe('Seu próximo passo para ganhar dinheiro com palestras.');
+    expect(INVITE.dateTime).toBe('12/12/2026 · 8h às 12h');
+    expect(INVITE.pillars).toHaveLength(3);
+
+    expect(resolveTicketDisplay('pago', '67')).toEqual({
+      effectiveMode: 'pago',
+      ticketLine: 'Ingresso: R$ 67',
+      ctaLabel: 'Garantir meu ingresso por R$ 67',
+      secondaryCtaLabel: 'Garantir meu ingresso por R$ 67',
+      numericPrice: 67,
+    });
+
+    expect(resolveTicketDisplay('pago', '')).toEqual({
+      effectiveMode: 'pago',
+      ticketLine: 'Ingresso: R$ 67',
+      ctaLabel: 'Garantir meu ingresso por R$ 67',
+      secondaryCtaLabel: 'Garantir meu ingresso por R$ 67',
+      numericPrice: 67,
+    });
+  });
+
+  it('suporta modo cortesia caso configurado via variável de ambiente', () => {
     expect(resolveTicketDisplay('cortesia', '')).toEqual({
       effectiveMode: 'cortesia',
       ctaLabel: 'Reservar meu ingresso',
       secondaryCtaLabel: 'Reservar meu ingresso',
-    });
-
-    expect(resolveTicketDisplay('pago', '')).toEqual({
-      effectiveMode: 'cortesia',
-      ctaLabel: 'Reservar meu ingresso',
-      secondaryCtaLabel: 'Reservar meu ingresso',
-    });
-  });
-
-  it('inclui linha de valor quando modo=pago e valor confirmado', () => {
-    expect(resolveTicketDisplay('pago', '197')).toEqual({
-      effectiveMode: 'pago',
-      ticketLine: 'Ingresso presencial · R$ 197',
-      ctaLabel: 'Reservar meu ingresso',
-      secondaryCtaLabel: 'Reservar meu ingresso',
-      numericPrice: 197,
-    });
-
-    expect(resolveTicketDisplay('pago', 'R$ 297,00')).toEqual({
-      effectiveMode: 'pago',
-      ticketLine: 'Ingresso presencial · R$ 297,00',
-      ctaLabel: 'Reservar meu ingresso',
-      secondaryCtaLabel: 'Reservar meu ingresso',
-      numericPrice: 297,
     });
   });
 });

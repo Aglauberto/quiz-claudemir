@@ -1,9 +1,4 @@
-export type ResultKey =
-  | 'oferta'
-  | 'roteiro'
-  | 'organizacao_convite'
-  | 'organizacao_retorno'
-  | 'estrutura_montada';
+export type ResultKey = 'estrutura' | 'oportunidades' | 'valorizacao' | 'conversao';
 
 export interface ResultContent {
   internalLabel: string;
@@ -11,84 +6,41 @@ export interface ResultContent {
   phrase: string;
 }
 
-/** Frases curtas que retomam a alternativa marcada na Pergunta 1 acima do diagnóstico. */
+/** Frases curtas que retomam o momento atual marcado na Pergunta 1 acima do diagnóstico. */
 export const Q1_RECALL_LINES: readonly string[] = [
-  'Você fechou uma venda a partir de palestra, aula ou evento nos últimos 3 meses.',
-  'Sua última venda a partir de palestra, aula ou evento foi há mais de 3 meses.',
-  'Você já tentou vender em palestra, aula ou evento, mas ainda não fechou.',
-  'Você ainda não usou palestras, aulas ou eventos para vender.',
+  'Você quer começar no palco, mas ainda não fez sua primeira palestra.',
+  'Você já palestrou, mas ainda não foi pago por isso.',
+  'Você já recebe para palestrar, mas busca contratações mais frequentes.',
+  'Você já tem contratações e quer ampliar os resultados das suas palestras.',
 ];
 
 export const RESULTS: Record<ResultKey, ResultContent> = {
-  oferta: {
-    internalLabel: 'Oferta',
-    title: 'Deixe sua oferta mais clara',
+  estrutura: {
+    internalLabel: 'Estrutura da palestra',
+    title: 'Transforme seu conhecimento em uma palestra pronta para ser contratada',
     phrase:
-      'Prepare uma resposta para “como você pode me ajudar?”. Use um cliente como exemplo e conte o que você resolveu para ele.',
+      'Seu principal desafio hoje é organizar o que você já sabe em um roteiro claro, com promessa definida, começo, meio e fechamento estratégico. Com a palestra estruturada no papel, você ganha segurança para dar o próximo passo e gerar retorno com suas apresentações.',
   },
-  roteiro: {
-    internalLabel: 'Roteiro',
-    title: 'Mostre seu trabalho durante a palestra',
+  oportunidades: {
+    internalLabel: 'Geração de oportunidades',
+    title: 'Crie oportunidades reais para palestrar sem depender só de convites',
     phrase:
-      'Ao ensinar algo que você já fez por um cliente, conte como foi. Quem vive o mesmo problema vai entender por que procurar você.',
+      'Dominar o conteúdo não basta quando o mercado ainda conhece pouco o seu trabalho no palco. Ao estruturar uma palestra atrativa e aprender a organizar seus próprios encontros para reunir possíveis clientes e contratantes, você passa a abrir portas de forma previsível.',
   },
-  organizacao_convite: {
-    internalLabel: 'Organização, foco no convite',
-    title: 'Comece pela lista de convidados',
+  valorizacao: {
+    internalLabel: 'Posicionamento e remuneração',
+    title: 'Transforme elogios em contratações mais frequentes e bem pagas',
     phrase:
-      'Pense em quem vive o problema que você resolve. Escreva o convite usando uma situação que essa pessoa reconheceria na hora.',
+      'Quando sua entrega gera admiração mas pouca remuneração, o ajuste está em posicionar o valor do que você resolve e conduzir uma proposta comercial clara. Alinhar conteúdo, oferta e negociação ajuda a aumentar a frequência de convites e a sua renda com palestras.',
   },
-  organizacao_retorno: {
-    internalLabel: 'Organização, foco no retorno',
-    title: 'Combine o próximo passo na saída',
+  conversao: {
+    internalLabel: 'Vendas pelo palco',
+    title: 'Use suas palestras para vender mentorias, consultorias ou treinamentos',
     phrase:
-      'Quando alguém demonstrar interesse, aproveite para marcar uma conversa. Assim, vocês saem sabendo quando vão se falar.',
-  },
-  estrutura_montada: {
-    internalLabel: 'Estrutura montada',
-    title: 'Descubra o que já funciona',
-    phrase:
-      'Na próxima palestra, anote quantas pessoas vieram, quantas quiseram conversar e quantas pediram proposta. Compare com a edição seguinte.',
+      'Para quem quer multiplicar o retorno de cada apresentação, o segredo está na passagem entre o conteúdo e a oferta. Quando o roteiro prepara o público e define um próximo passo claro, o interesse da plateia se converte em vendas dos seus serviços.',
   },
 };
 
-/**
- * Orientações para começar destinadas a quem marcou “Nunca usei esse formato para vender” (Q1 = índice 3),
- * sem qualquer referência a uma palestra anterior.
- */
-export const FIRST_TIME_RESULTS: Record<ResultKey, ResultContent> = {
-  oferta: {
-    internalLabel: 'Oferta (início)',
-    title: 'Comece definindo sua oferta',
-    phrase:
-      'Antes de marcar seu primeiro encontro, prepare uma resposta simples para “como você pode me ajudar?”. Use um cliente já atendido como exemplo e conte o que você resolveu para ele.',
-  },
-  roteiro: {
-    internalLabel: 'Roteiro (início)',
-    title: 'Comece ligando o conteúdo à oferta',
-    phrase:
-      'Ao montar sua primeira apresentação, escolha um caso real que você já atendeu, ensine o que fez e faça o convite no final. Quem vive o mesmo problema vai entender por que procurar você.',
-  },
-  organizacao_convite: {
-    internalLabel: 'Organização, foco no convite (início)',
-    title: 'Comece pela lista de convidados',
-    phrase:
-      'Para o seu primeiro encontro, convide um grupo enxuto de pessoas que vivem o problema que você resolve. Escreva o convite usando uma situação que elas reconheceriam na hora.',
-  },
-  organizacao_retorno: {
-    internalLabel: 'Organização, foco no retorno (início)',
-    title: 'Comece combinando o próximo passo',
-    phrase:
-      'No seu primeiro encontro, quando alguém disser que quer saber mais, já deixe uma conversa marcada com data definida. Assim, vocês saem sabendo quando vão se falar.',
-  },
-  estrutura_montada: {
-    internalLabel: 'Primeiro encontro (início)',
-    title: 'Tire seu primeiro encontro do papel',
-    phrase:
-      'Escolha um único serviço para apresentar, convide um grupo pequeno de possíveis clientes e anote quantas pessoas participaram, quantas quiseram conversar e quantas pediram proposta.',
-  },
-};
-
-export function resolveResultContent(resultKey: ResultKey, isFirstTime: boolean): ResultContent {
-  return isFirstTime ? FIRST_TIME_RESULTS[resultKey] : RESULTS[resultKey];
+export function resolveResultContent(resultKey: ResultKey): ResultContent {
+  return RESULTS[resultKey];
 }

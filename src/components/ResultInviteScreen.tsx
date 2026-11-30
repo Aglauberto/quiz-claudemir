@@ -13,16 +13,7 @@ interface Props {
 }
 
 function PillarIcon({ kind }: { kind: InvitePillar['key'] }) {
-  if (kind === 'oferta') {
-    return (
-      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="pillar-icon">
-        <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6" />
-        <circle cx="10" cy="10" r="1.2" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (kind === 'roteiro') {
+  if (kind === 'palestra') {
     return (
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="pillar-icon">
         <rect x="4" y="2.75" width="12" height="14.5" rx="2.2" stroke="currentColor" strokeWidth="1.6" />
@@ -32,6 +23,15 @@ function PillarIcon({ kind }: { kind: InvitePillar['key'] }) {
           strokeWidth="1.6"
           strokeLinecap="round"
         />
+      </svg>
+    );
+  }
+  if (kind === 'oferta') {
+    return (
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="pillar-icon">
+        <circle cx="10" cy="10" r="7.25" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="10" cy="10" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="10" cy="10" r="1.2" fill="currentColor" />
       </svg>
     );
   }
@@ -56,7 +56,7 @@ function PillarIcon({ kind }: { kind: InvitePillar['key'] }) {
 }
 
 export function ResultInviteScreen({ diagnosis, onBack }: Props) {
-  const result = resolveResultContent(diagnosis.resultKey, diagnosis.isFirstTime);
+  const result = resolveResultContent(diagnosis.resultKey);
   const ticketHref = config.ticketUrl ? buildTicketUrl(config.ticketUrl, getUtms()) : null;
 
   const handleTicketClick = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -125,11 +125,7 @@ export function ResultInviteScreen({ diagnosis, onBack }: Props) {
                 <PillarIcon kind={pillar.key} />
               </span>
               <span className="invite-pillar-copy">
-                <strong>{pillar.label}</strong>
-                <span className="invite-pillar-sep" aria-hidden="true">
-                  {' · '}
-                </span>
-                {pillar.text}
+                <strong>{pillar.label}</strong> {pillar.text}
               </span>
             </li>
           ))}
@@ -163,7 +159,7 @@ export function ResultInviteScreen({ diagnosis, onBack }: Props) {
           </div>
         </div>
 
-        {config.ticket.ticketLine && <p className="invite-ticket">{config.ticket.ticketLine}</p>}
+        {config.ticket.ticketLine && <p className="invite-price">{config.ticket.ticketLine}</p>}
 
         <a
           className="btn btn-cta btn-cta-sheen"

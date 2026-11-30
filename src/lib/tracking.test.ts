@@ -60,8 +60,9 @@ describe('Meta Pixel 1183519434622170 e regras de eventos', () => {
     __resetTrackingForTests();
   });
 
-  it('usa o Pixel ID oficial 1183519434622170 e bloqueia PageView automático de pushState', () => {
+  it('usa o Pixel ID oficial 1183519434622170, link da Kiwify e bloqueia PageView automático de pushState', () => {
     expect(config.metaPixelId).toBe('1183519434622170');
+    expect(config.ticketUrl).toBe('https://pay.kiwify.com.br/HFq7NQO');
     track('PageView', undefined, { once: 'pageview', scope: 'page' });
 
     expect(fbqCalls[0]).toEqual(['init', '1183519434622170']);

@@ -4,9 +4,10 @@ import { validateTicketUrl } from './checkout';
 const env = import.meta.env;
 const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 
+const DEFAULT_TICKET_URL = 'https://pay.kiwify.com.br/HFq7NQO';
 const DEFAULT_META_PIXEL_ID = '1183519434622170';
 const pixelId = clean(env.VITE_META_PIXEL_ID);
-const rawTicketUrl = clean(env.VITE_TICKET_URL) || clean(env.VITE_CHECKOUT_URL);
+const rawTicketUrl = clean(env.VITE_TICKET_URL) || clean(env.VITE_CHECKOUT_URL) || DEFAULT_TICKET_URL;
 const ticketDisplay = resolveTicketDisplay(
   clean(env.VITE_TICKET_MODE) || 'pago',
   clean(env.VITE_TICKET_PRICE) || '67',

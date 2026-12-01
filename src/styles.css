@@ -235,20 +235,84 @@ main.is-result {
 /* ---------- Tela de Abertura ---------- */
 
 .intro-screen {
-  padding-top: clamp(8px, 4vh, 32px);
+  padding-top: clamp(4px, 2vh, 18px);
 }
 
 .intro-card {
-  padding: 34px 24px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
+.intro-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 8.8;
+  overflow: hidden;
+  background: var(--petrol-deep);
+}
+
+.intro-cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.intro-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(8, 40, 52, 0.72) 0%,
+    rgba(8, 40, 52, 0.18) 48%,
+    rgba(8, 40, 52, 0.06) 100%
+  );
+  pointer-events: none;
+}
+
+.intro-cover-badge {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 40, 52, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #f4f8fa;
+}
+
+.intro-cover-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px rgba(224, 187, 107, 0.8);
+}
+
+.intro-body {
+  padding: 26px 24px 32px;
+}
+
 @media (min-width: 560px) {
-  .intro-card {
-    padding: 44px 40px;
+  .intro-cover-badge {
+    left: 24px;
+    bottom: 18px;
+  }
+
+  .intro-body {
+    padding: 32px 38px 38px;
   }
 }
 

@@ -80,6 +80,28 @@ function FormattedParagraph({ text }: { text: string }) {
   );
 }
 
+function CertificateSealIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <circle cx="12" cy="9.5" r="5.75" stroke="currentColor" strokeWidth="1.75" />
+      <path
+        d="M9.6 9.6L11.2 11.2L14.6 7.8"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.8 14.3L7.2 20.5L12 18.2L16.8 20.5L15.2 14.3"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function ResultInviteScreen({ diagnosis, onBack }: Props) {
   const [, setConsentTick] = useState(0);
 
@@ -161,6 +183,17 @@ export function ResultInviteScreen({ diagnosis, onBack }: Props) {
           ))}
         </ul>
 
+        <div className="certificate-banner">
+          <div className="certificate-icon-badge" aria-hidden="true">
+            <CertificateSealIcon className="certificate-seal-svg" />
+          </div>
+          <div className="certificate-copy">
+            <span className="certificate-eyebrow">{INVITE.certificate.badge}</span>
+            <h3 className="certificate-title">{INVITE.certificate.title}</h3>
+            <p className="certificate-desc">{INVITE.certificate.description}</p>
+          </div>
+        </div>
+
         <div className="invite-meta">
           <div className="invite-meta-row">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="invite-meta-icon">
@@ -219,6 +252,11 @@ export function ResultInviteScreen({ diagnosis, onBack }: Props) {
             </h2>
             <p className="speaker-bio">{INVITE.speaker.bio}</p>
           </div>
+        </div>
+
+        <div className="speaker-certificate-note">
+          <CertificateSealIcon className="speaker-certificate-icon" />
+          <span>{INVITE.certificate.speakerNote}</span>
         </div>
 
         <a

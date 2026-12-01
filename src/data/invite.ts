@@ -38,6 +38,13 @@ export const INVITE = {
   ] as readonly InvitePillar[],
   dateTime: '12/12/2026 · 8h às 12h',
   location: 'Vila Olímpia, São Paulo',
+  certificate: {
+    badge: 'Adicional exclusivo incluso',
+    title: 'Certificado de Palestrante · 4 horas',
+    description:
+      'Todos os participantes recebem certificado de 4 horas como palestrante para comprovar a formação e fortalecer sua autoridade profissional.',
+    speakerNote: 'Inclui certificado de 4 horas de palestrante para quem participar.',
+  },
   speaker: {
     heading: 'Quem vai conduzir o workshop?',
     photoUrl: '/claudemir-santos.jpg',

@@ -81,7 +81,7 @@ export function InsightScreen({ onBack, onContinue }: Props) {
 
         <p className="insight-body">
           Empresas, eventos e grupos buscam palestrantes o ano inteiro. Mesmo assim, bons
-          profissionais ficam de fora — ou recebem <strong>apenas elogios</strong> — por não
+          profissionais ficam de fora ou recebem <strong>apenas elogios</strong> por não
           organizarem o que sabem em um{' '}
           <strong className="insight-highlight">formato que o mercado queira contratar</strong>.
         </p>
